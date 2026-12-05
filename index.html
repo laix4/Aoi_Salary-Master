@@ -311,6 +311,8 @@
             margin-bottom: 12px;
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
         }
+        .trend-indicator-value.up { color: var(--trend-up-text); }
+        .trend-indicator-value.down { color: var(--trend-down-text); }
         
         /* 雙行式指標標籤設計 */
         .trend-indicator-sub {
@@ -536,7 +538,7 @@
                 </div>
             </div>
 
-            <!-- 當月預估實領指標卡片 (已移至此處) -->
+            <!-- 當月預估實領指標卡片 -->
             <div id="currentMonthKpiCard"></div>
         </div>
     </div>
@@ -1289,9 +1291,17 @@
         return { salary: finalSalary, otHours: totalOTHours };
     }
 
+    function getTrendStatus(currentVal, prevVal) {
+        if (prevVal === null) return 'flat';
+        let diff = currentVal - prevVal;
+        if (diff > 0) return 'up';
+        if (diff < 0) return 'down';
+        return 'flat';
+    }
+
     function buildTrendHTML(currentVal, prevVal, otHours) {
         let diffStr = '';
-        let cardClass = 'flat';
+        let cardClass = getTrendStatus(currentVal, prevVal);
         
         if (prevVal === null) {
             diffStr = t('trend_no_data');
@@ -1300,11 +1310,9 @@
             if (diff > 0) {
                 let pct = prevVal === 0 ? '' : ` (+${((diff/prevVal)*100).toFixed(1)}%)`;
                 diffStr = `▲ ${t('trend_up')} $ ${diff.toLocaleString('en-US')}${pct}`;
-                cardClass = 'up'; 
             } else if (diff < 0) {
                 let pct = prevVal === 0 ? '' : ` (${((diff/prevVal)*100).toFixed(1)}%)`;
                 diffStr = `▼ ${t('trend_down')} $ ${Math.abs(diff).toLocaleString('en-US')}${pct}`;
-                cardClass = 'down'; 
             } else {
                 diffStr = t('trend_flat');
             }
@@ -1315,7 +1323,7 @@
     }
 
     function renderTrendChart(selectedMonth) {
-        // --- 1. 當月預估實領卡片 (渲染至上方 filter-box) ---
+        // --- 1. 當月預估實領卡片 (渲染至上方 filter-box，數字顏色連動漲跌趨勢) ---
         const today = new Date();
         const realCurrentMonthStr = getSalaryMonth(today.toISOString().split('T')[0]);
         
@@ -1323,13 +1331,14 @@
         let prevHasData1 = monthlyConfigs[prevMonthStr1] !== undefined || records.some(r => r.salaryMonth === prevMonthStr1);
         let prevSalary1 = prevHasData1 ? getMonthlyStats(prevMonthStr1).salary : null;
         let statsCurrent = getMonthlyStats(realCurrentMonthStr);
+        let currentTrendStatus = getTrendStatus(statsCurrent.salary, prevSalary1);
         let trendHTML1 = buildTrendHTML(statsCurrent.salary, prevSalary1, statsCurrent.otHours);
         let leftTitle = t('est_total_income_current');
 
         document.getElementById('currentMonthKpiCard').innerHTML = `
             <div class="trend-indicator-card">
                 <div class="trend-indicator-title">${leftTitle}</div>
-                <div class="trend-indicator-value">$ ${statsCurrent.salary.toLocaleString('en-US')}</div>
+                <div class="trend-indicator-value ${currentTrendStatus}">$ ${statsCurrent.salary.toLocaleString('en-US')}</div>
                 ${trendHTML1}
             </div>
         `;
