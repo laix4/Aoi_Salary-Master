@@ -182,10 +182,11 @@
         .period-range-box {
             font-size: 15px; 
             color: #666; 
-            margin-top: 15px; 
+            margin-top: 18px; 
             font-weight: bold; 
             display: flex; 
             align-items: center; 
+            justify-content: center;
             flex-wrap: wrap; 
             gap: 6px;
             background: #fdfaf6; 
@@ -410,7 +411,7 @@
         .filter-box { background: #fff; border: 1.5px solid var(--primary-color); padding: 20px; border-radius: 10px; margin-bottom: 25px; position: relative; overflow: hidden; box-shadow: 0 4px 10px rgba(94, 72, 132, 0.1); width: 100%;}
         .filter-layout {
             display: grid;
-            grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+            grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
             gap: 20px;
             align-items: center;
         }
@@ -421,7 +422,7 @@
         .filter-box label { font-size: 18px !important; display: block;}
         .filter-controls { display: flex; align-items: stretch; justify-content: flex-start; gap: 15px; margin-top: 12px; flex-wrap: wrap;}
         .filter-box select { 
-            font-size: 18px !important; padding: 12px 40px 12px 16px; width: 100%; max-width: 320px;
+            font-size: 18px !important; padding: 12px 40px 12px 16px; width: 100%; max-width: 340px;
             border: 1px solid var(--primary-color); border-radius: 8px; background-color: #f5f6fa; color: #333; font-weight: 500; cursor: pointer; transition: all 0.3s ease;
             appearance: none; -webkit-appearance: none; -moz-appearance: none;
             background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235e4884' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
@@ -468,7 +469,7 @@
             .filter-controls { flex-direction: column; align-items: stretch; gap: 15px; margin-top: 15px;}
             .filter-box select { width: 100% !important; max-width: 100%; margin-left: 0 !important; }
             
-            .period-range-box { flex-direction: column; align-items: center; gap: 8px; padding: 12px 8px; }
+            .period-range-box { flex-direction: column; align-items: center; gap: 8px; padding: 12px 8px; margin-top: 15px; }
             .period-range-box > div { display: flex; align-items: center; flex-wrap: nowrap; font-size: 14px; white-space: nowrap; }
             .inline-day-edit { width: 40px; padding: 2px; font-size: 14px; margin: 0; }
             
@@ -518,7 +519,7 @@
         </div>
     </div>
 
-    <!-- 月份選擇、區間設定與當月預估實領整合面板 -->
+    <!-- 月份選擇、當月預估實領與區間設定整合面板 -->
     <div class="filter-box">
         <div class="filter-layout">
             <div class="filter-left">
@@ -526,33 +527,21 @@
                 <div class="filter-controls">
                     <select id="filterMonth" onchange="onMonthChange()"></select>
                 </div>
-                
-                <div class="period-range-box">
-                    <div>
-                        <span data-i18n="period_prefix">區間：</span>
-                        <span id="rangeStartYM"></span><input type="number" id="cycleStart" class="inline-day-edit" min="1" max="31" onchange="onConfigInputChange()"> 
-                        <span data-i18n="period_to" style="margin: 0 5px;">至</span>
-                        <span id="rangeEndYM"></span><input type="number" id="cycleEnd" class="inline-day-edit" min="1" max="31" onchange="onConfigInputChange()">
-                    </div>
-                    <span class="edit-hint" data-i18n="period_edit_hint">(點擊日期即可修改計薪週期)</span>
-                </div>
             </div>
 
-            <!-- 當月預估實領指標卡片 -->
+            <!-- 當月預估實領指標卡片 (已與區間互換位置) -->
             <div id="currentMonthKpiCard"></div>
         </div>
-    </div>
 
-    <!-- 月度薪資趨勢圖表與已結算指標卡片 -->
-    <div style="background: #fff; padding: 20px 15px; border-radius: 10px; border: 1px solid var(--border-color); margin-bottom: 25px;">
-        <h3 style="margin: 0 0 15px 0; color: var(--primary-color);" data-i18n="trend_title">📊 月度薪資趨勢分析</h3>
-        
-        <!-- 已結算月份指標卡片 -->
-        <div class="trend-cards-container" id="trendIndicatorCards"></div>
-
-        <!-- 歷史趨勢長條圖 -->
-        <div class="chart-container">
-            <div class="chart-bars" id="chartBars"></div>
+        <!-- 計薪區間設定面板 (移至當月預估實領下方) -->
+        <div class="period-range-box">
+            <div>
+                <span data-i18n="period_prefix">區間：</span>
+                <span id="rangeStartYM"></span><input type="number" id="cycleStart" class="inline-day-edit" min="1" max="31" onchange="onConfigInputChange()"> 
+                <span data-i18n="period_to" style="margin: 0 5px;">至</span>
+                <span id="rangeEndYM"></span><input type="number" id="cycleEnd" class="inline-day-edit" min="1" max="31" onchange="onConfigInputChange()">
+            </div>
+            <span class="edit-hint" data-i18n="period_edit_hint">(點擊日期即可修改計薪週期)</span>
         </div>
     </div>
 
@@ -735,6 +724,19 @@
                     <tbody id="recordTableBody"></tbody>
                 </table>
             </div>
+        </div>
+    </div>
+
+    <!-- 月度薪資趨勢圖表與已結算指標卡片 (已移至當月出勤異動明細下方) -->
+    <div style="background: #fff; padding: 20px 15px; border-radius: 10px; border: 1px solid var(--border-color); margin-bottom: 25px;">
+        <h3 style="margin: 0 0 15px 0; color: var(--primary-color);" data-i18n="trend_title">📊 月度薪資趨勢分析</h3>
+        
+        <!-- 已結算月份指標卡片 -->
+        <div class="trend-cards-container" id="trendIndicatorCards"></div>
+
+        <!-- 歷史趨勢長條圖 -->
+        <div class="chart-container">
+            <div class="chart-bars" id="chartBars"></div>
         </div>
     </div>
     
