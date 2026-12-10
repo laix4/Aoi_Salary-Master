@@ -333,6 +333,17 @@
             font-weight: bold; 
             opacity: 0.9;
         }
+        .trend-indicator-ot-detail {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 2px;
+            margin-top: 2px;
+            font-size: 13px;
+            font-weight: bold;
+        }
+        .ot-weekday { color: #00CACA; }
+        .ot-restday { color: #FF60AF; }
         
         /* 華人習慣：橘漲綠跌 */
         .trend-indicator-sub.up { background: var(--trend-up-bg); color: var(--trend-up-text); border: 1px solid var(--trend-up-border);}
@@ -529,11 +540,11 @@
                 </div>
             </div>
 
-            <!-- 當月預估實領指標卡片 (已與區間互換位置) -->
+            <!-- 當月預估實領指標卡片 -->
             <div id="currentMonthKpiCard"></div>
         </div>
 
-        <!-- 計薪區間設定面板 (移至當月預估實領下方) -->
+        <!-- 計薪區間設定面板 -->
         <div class="period-range-box">
             <div>
                 <span data-i18n="period_prefix">區間：</span>
@@ -727,7 +738,7 @@
         </div>
     </div>
 
-    <!-- 月度薪資趨勢圖表與已結算指標卡片 (已移至當月出勤異動明細下方) -->
+    <!-- 月度薪資趨勢圖表與已結算指標卡片 -->
     <div style="background: #fff; padding: 20px 15px; border-radius: 10px; border: 1px solid var(--border-color); margin-bottom: 25px;">
         <h3 style="margin: 0 0 15px 0; color: var(--primary-color);" data-i18n="trend_title">📊 月度薪資趨勢分析</h3>
         
@@ -775,6 +786,7 @@
             'period_prefix': '區間：', 'period_to': ' 至 ', 'period_edit_hint': '(點擊日期即可修改計薪週期)',
             'trend_title': '📊 月度薪資趨勢分析', 'trend_no_data': '尚無上月資料可供比較', 'trend_up': '較上月增加', 'trend_down': '較上月減少', 'trend_flat': '與上月持平', 
             'est_total_income_current': '當月預估實領', 'est_total_income_latest': '最新已結算總收入', 'est_total_income_selected': '薪資', 'top_ot_hours': '總加班時數：',
+            'weekday_ot_hours': '平日總加班時數：', 'restday_ot_hours': '休假日總加班時數：',
             'sec1_title': '1. 該月薪資結構', 'sec1_desc': '若不修改，將自動沿用上個月的設定檔。',
             'base_salary': '本薪 (元)', 'night_allowance_label': '夜班出勤津貼 (元/天)', 'allowance_label': '該月各項津貼 (加總計算時薪)', 'add_allowance': '➕ 新增津貼項目', 'allowance_ph': '津貼名稱(如:全勤)',
             'total_base': '核定總底薪 (本薪+津貼)：', 'hourly_rate_day': '時薪 (總底薪/240)：', 'hourly_rate_night': '夜班時薪 (+夜班津貼/8)：',
@@ -802,6 +814,7 @@
             'period_prefix': 'Kỳ: ', 'period_to': ' đến ', 'period_edit_hint': '(Bấm vào ngày để sửa chu kỳ)',
             'trend_title': '📊 Phân tích xu hướng lương', 'trend_no_data': 'Không có dữ liệu tháng trước để so sánh', 'trend_up': 'Tăng so với tháng trước', 'trend_down': 'Giảm so với tháng trước', 'trend_flat': 'Tương đương tháng trước', 
             'est_total_income_current': 'Thu nhập ước tính tháng này', 'est_total_income_latest': 'Thu nhập đã chốt mới nhất', 'est_total_income_selected': 'Thu nhập', 'top_ot_hours': 'Tổng giờ tăng ca: ',
+            'weekday_ot_hours': 'Giờ tăng ca ngày thường: ', 'restday_ot_hours': 'Giờ tăng ca ngày nghỉ: ',
             'apply_to': (m) => `Áp dụng cho: kỳ ${m}`, 'sec1_title': '1. Cấu trúc lương tháng này', 'sec1_desc': 'Nếu không sửa đổi, sẽ tự động áp dụng cài đặt của tháng trước.',
             'base_salary': 'Lương cơ bản (VND)', 'night_allowance_label': 'Phụ cấp ca đêm (VND/ngày)', 'allowance_label': 'Phụ cấp tháng này (cộng vào để tính lương theo giờ)', 'add_allowance': '➕ Thêm phụ cấp', 'allowance_ph': 'Tên phụ cấp (vd: Chuyên cần)',
             'total_base': 'Tổng lương duyệt (Lương + Phụ cấp):', 'hourly_rate_day': 'Lương giờ (Tổng/240):', 'hourly_rate_night': 'Lương giờ ca đêm (+PC/8):',
@@ -1249,6 +1262,8 @@
 
         let totalOTPay = 0;
         let totalOTHours = 0;
+        let weekdayOTHours = 0;
+        let restdayOTHours = 0;
         let totalLeaveDeduct = 0;
         let attendanceCount = 0;
 
@@ -1279,6 +1294,21 @@
             if (r.mainType === "加班") {
                 totalOTPay += impact;
                 totalOTHours += r.hours;
+
+                let effectiveSubType = r.subType;
+                if (r.subType !== "颱風假") {
+                    const dt = resolveDayType(r.date, monthStr);
+                    if (dt === 'restday') effectiveSubType = '休假日';
+                    else if (dt === 'regularHoliday') effectiveSubType = '例假日';
+                    else if (dt === 'nationalHoliday') effectiveSubType = '國定假日';
+                    else effectiveSubType = '工作日';
+                }
+
+                if (effectiveSubType === "平日" || effectiveSubType === "工作日") {
+                    weekdayOTHours += r.hours;
+                } else {
+                    restdayOTHours += r.hours;
+                }
             } else {
                 totalLeaveDeduct += Math.abs(impact);
             }
@@ -1290,7 +1320,7 @@
         const nightAllowanceTotal = config.isNightShiftMode ? attendanceCount * (parseFloat(config.nightShiftAllowance) || 0) : 0;
         
         let finalSalary = base + totalAllowance + totalOTPay + nightAllowanceTotal - totalLeaveDeduct - fixedDeductions;
-        return { salary: finalSalary, otHours: totalOTHours };
+        return { salary: finalSalary, otHours: totalOTHours, weekdayOTHours, restdayOTHours };
     }
 
     function getTrendStatus(currentVal, prevVal) {
@@ -1301,7 +1331,7 @@
         return 'flat';
     }
 
-    function buildTrendHTML(currentVal, prevVal, otHours) {
+    function buildTrendHTML(currentVal, prevVal, otHours, otBreakdown = null) {
         let diffStr = '';
         let cardClass = getTrendStatus(currentVal, prevVal);
         
@@ -1321,11 +1351,20 @@
         }
         
         let otStr = otHours > 0 ? `<div class="trend-indicator-ot">${t('top_ot_hours')}${otHours} hrs</div>` : '';
-        return `<div class="trend-indicator-sub ${cardClass}"><div>${diffStr}</div>${otStr}</div>`;
+        let breakdownStr = '';
+        if (otBreakdown && otHours > 0) {
+            breakdownStr = `
+                <div class="trend-indicator-ot-detail">
+                    <div class="ot-weekday">${t('weekday_ot_hours')}${otBreakdown.weekday} hrs</div>
+                    <div class="ot-restday">${t('restday_ot_hours')}${otBreakdown.restday} hrs</div>
+                </div>
+            `;
+        }
+        return `<div class="trend-indicator-sub ${cardClass}"><div>${diffStr}</div>${otStr}${breakdownStr}</div>`;
     }
 
     function renderTrendChart(selectedMonth) {
-        // --- 1. 當月預估實領卡片 (渲染至上方 filter-box，數字顏色連動漲跌趨勢) ---
+        // --- 1. 當月預估實領卡片 (渲染至上方 filter-box，數字顏色連動漲跌趨勢，含平日/休假日加班拆解) ---
         const today = new Date();
         const realCurrentMonthStr = getSalaryMonth(today.toISOString().split('T')[0]);
         
@@ -1334,7 +1373,12 @@
         let prevSalary1 = prevHasData1 ? getMonthlyStats(prevMonthStr1).salary : null;
         let statsCurrent = getMonthlyStats(realCurrentMonthStr);
         let currentTrendStatus = getTrendStatus(statsCurrent.salary, prevSalary1);
-        let trendHTML1 = buildTrendHTML(statsCurrent.salary, prevSalary1, statsCurrent.otHours);
+        let trendHTML1 = buildTrendHTML(
+            statsCurrent.salary,
+            prevSalary1,
+            statsCurrent.otHours,
+            { weekday: statsCurrent.weekdayOTHours, restday: statsCurrent.restdayOTHours }
+        );
         let leftTitle = t('est_total_income_current');
 
         document.getElementById('currentMonthKpiCard').innerHTML = `
