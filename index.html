@@ -445,6 +445,181 @@
         .disclaimer-box { margin-top: 25px; font-size: 13px; color: #7f8c8d; background: #fff; padding: 15px; border-radius: 8px; border: 1px solid #eee; line-height: 1.6;}
         .disclaimer-box strong { color: #e74c3c; font-size: 14px;}
 
+        /* ================= 加班激勵獎金獨立模組 ================= */
+        .incentive-card {
+            background: #fff;
+            border: 2px solid var(--primary-color);
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 25px;
+            box-shadow: 0 4px 10px rgba(94, 72, 132, 0.08);
+        }
+        .incentive-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            border-bottom: 1px dashed var(--border-color);
+            padding-bottom: 12px;
+            margin-bottom: 15px;
+        }
+        .incentive-title-wrap {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .incentive-title-wrap h3 { margin: 0; color: var(--dashboard-bg); }
+        .incentive-period-tag {
+            font-size: 13px;
+            color: var(--text-muted);
+            background: var(--secondary-color);
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-weight: bold;
+        }
+        .incentive-badge {
+            font-size: 13px;
+            font-weight: bold;
+            padding: 5px 12px;
+            border-radius: 20px;
+        }
+        .incentive-badge.pass { background: #eef7ed; color: #27ae60; border: 1px solid #c8e6c9; }
+        .incentive-badge.fail { background: #fff0ea; color: var(--danger-color); border: 1px solid rgba(255, 127, 80, 0.4); }
+
+        .incentive-gate-row {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 15px;
+            font-size: 14px;
+        }
+        .gate-pill {
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-weight: bold;
+            background: var(--secondary-color);
+            color: #444;
+            border: 1px solid var(--border-color);
+        }
+        .gate-pill.ok { border-color: #c8e6c9; background: #f6fbf5; color: #27ae60; }
+        .gate-pill.ng { border-color: rgba(255, 127, 80, 0.5); background: #fff5f0; color: var(--danger-color); }
+
+        .incentive-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+        }
+        .incentive-box {
+            background: var(--secondary-color);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 16px;
+            text-align: center;
+        }
+        .incentive-box.total {
+            background: var(--primary-light);
+            border: 1.5px solid var(--primary-color);
+        }
+        .incentive-box .ib-label { font-size: 14px; color: #555; font-weight: bold; margin-bottom: 6px; }
+        .incentive-box .ib-amount { font-size: 24px; font-weight: bold; color: var(--dashboard-bg); margin-bottom: 6px; }
+        .incentive-box.total .ib-amount { font-size: 28px; color: var(--primary-color); }
+        .incentive-box .ib-sub { font-size: 13px; color: var(--text-muted); line-height: 1.4; }
+
+        /* 激勵獎金可折疊規則設定面板 */
+        .inc-settings-wrap {
+            margin-top: 18px;
+            padding-top: 14px;
+            border-top: 1px dashed var(--border-color);
+        }
+        .inc-settings-toggle {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            user-select: none;
+            padding: 8px 12px;
+            background: var(--secondary-color);
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+        .inc-settings-toggle:hover { background: var(--primary-light); }
+        .inc-settings-body {
+            margin-top: 15px;
+            background: #fafafa;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 16px;
+        }
+        .inc-settings-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+        .inc-settings-group {
+            background: #fff;
+            border: 1px solid #eaeaea;
+            border-radius: 8px;
+            padding: 14px;
+        }
+        .inc-settings-group h4 {
+            margin: 0 0 12px 0;
+            font-size: 15px;
+            color: var(--dashboard-bg);
+            border-bottom: 1px solid #f0f0f0;
+            padding-bottom: 6px;
+        }
+        .inc-field-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 10px;
+            font-size: 14px;
+        }
+        .inc-field-row:last-child { margin-bottom: 0; }
+        .inc-field-row label { font-weight: bold; color: #555; margin: 0; }
+        .inc-input {
+            width: 90px;
+            padding: 6px 8px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            font-size: 15px;
+            text-align: center;
+            background: #fff;
+        }
+        .inc-input:focus { outline: none; border-color: var(--primary-color); box-shadow: 0 0 0 2px var(--primary-light); }
+        .inc-tier-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 10px;
+            font-size: 14px;
+            flex-wrap: wrap;
+        }
+        .inc-tier-row:last-child { margin-bottom: 0; }
+        .inc-tier-row span { color: #555; font-weight: bold; }
+        .inc-settings-footer {
+            display: flex;
+            justify-content: flex-end;
+            margin-top: 14px;
+        }
+        .btn-reset-inc {
+            background: transparent;
+            border: 1px solid var(--danger-color);
+            color: var(--danger-color);
+            padding: 8px 14px;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .btn-reset-inc:hover { background: #fff0ea; }
+
         @media (max-width: 1024px) {
             .main-layout { grid-template-columns: 1fr; }
             .filter-layout { grid-template-columns: 1fr; gap: 15px; }
@@ -489,6 +664,10 @@
             .summary-dashboard { grid-template-columns: repeat(2, 1fr); padding: 20px 15px; }
             .summary-dashboard.has-night { grid-template-columns: repeat(2, 1fr); }
             .summary-dashboard.has-night #dashNightItem { grid-column: span 2; }
+            
+            .incentive-grid { grid-template-columns: 1fr; }
+            .inc-settings-grid { grid-template-columns: 1fr; }
+            .inc-input { width: 76px; }
             
             .cloud-section { flex-direction: column; align-items: stretch; padding: 15px; }
             .cloud-section > div { width: 100%; display: flex; flex-direction: column; gap: 12px; }
@@ -708,6 +887,121 @@
         </div>
     </div>
 
+    <!-- 獨立模組：加班激勵獎金（不併入月薪與加班費） -->
+    <div class="incentive-card" id="incentiveBonusSection">
+        <div class="incentive-header">
+            <div class="incentive-title-wrap">
+                <h3 data-i18n="inc_title">🏆 加班激勵獎金（獨立計算）</h3>
+                <span class="incentive-period-tag" id="incPeriodText">--</span>
+            </div>
+            <span class="incentive-badge fail" id="incStatusBadge">--</span>
+        </div>
+
+        <div class="incentive-gate-row" id="incGateRow"></div>
+
+        <div class="incentive-grid">
+            <div class="incentive-box">
+                <div class="ib-label" data-i18n="inc_weekday_title">平日加班激勵獎金 (X)</div>
+                <div class="ib-amount" id="incWeekdayBonus">NT$ 0</div>
+                <div class="ib-sub" id="incWeekdaySub">--</div>
+            </div>
+            <div class="incentive-box">
+                <div class="ib-label" data-i18n="inc_holiday_title">假日加班激勵獎金 (Y)</div>
+                <div class="ib-amount" id="incHolidayBonus">NT$ 0</div>
+                <div class="ib-sub" id="incHolidaySub">--</div>
+            </div>
+            <div class="incentive-box total">
+                <div class="ib-label" data-i18n="inc_total_title">激勵獎金合計</div>
+                <div class="ib-amount" id="incTotalBonus">NT$ 0</div>
+                <div class="ib-sub" data-i18n="inc_not_merged">※ 不併入月薪與加班費結算</div>
+            </div>
+        </div>
+
+        <!-- 可折疊：激勵獎金規則設定面板 -->
+        <div class="inc-settings-wrap">
+            <div class="inc-settings-toggle" onclick="toggleSection('inc-settings-content', 'inc-settings-icon')">
+                <span data-i18n="inc_cfg_toggle">⚙️ 激勵獎金規則設定（門檻 / 金額 / 區間）</span>
+                <span id="inc-settings-icon" class="toggle-icon" style="transform: rotate(-90deg);">▼</span>
+            </div>
+            <div id="inc-settings-content" class="inc-settings-body" style="display: none;">
+                <div class="inc-settings-grid">
+                    <!-- 資格與區間 -->
+                    <div class="inc-settings-group">
+                        <h4 data-i18n="inc_cfg_gate_title">1. 發放資格與計算區間</h4>
+                        <div class="inc-field-row">
+                            <label data-i18n="inc_cfg_max_leave">請假時數上限 (hr)</label>
+                            <input type="number" id="incCfgMaxLeave" class="inc-input" step="0.5" min="0" oninput="onIncentiveConfigChange()">
+                        </div>
+                        <div class="inc-field-row">
+                            <label data-i18n="inc_cfg_min_wd">平日加班最低門檻 (hr)</label>
+                            <input type="number" id="incCfgMinWd" class="inc-input" step="0.5" min="0" oninput="onIncentiveConfigChange()">
+                        </div>
+                        <div class="inc-field-row">
+                            <label data-i18n="inc_cfg_cycle">計算區間 (起日 ~ 迄日)</label>
+                            <div style="display:flex; align-items:center; gap:6px;">
+                                <input type="number" id="incCfgStartDay" class="inc-input" style="width:58px;" min="1" max="31" oninput="onIncentiveConfigChange()">
+                                <span>~</span>
+                                <input type="number" id="incCfgEndDay" class="inc-input" style="width:58px;" min="1" max="31" oninput="onIncentiveConfigChange()">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 平日級距 -->
+                    <div class="inc-settings-group">
+                        <h4 data-i18n="inc_cfg_wd_title">2. 平日加班獎金級距 (X)</h4>
+                        <div class="inc-tier-row">
+                            <span>≥</span>
+                            <input type="number" id="incWdH0" class="inc-input" step="0.5" min="0" oninput="onIncentiveConfigChange()">
+                            <span>hr → NT$</span>
+                            <input type="number" id="incWdA0" class="inc-input" step="100" min="0" oninput="onIncentiveConfigChange()">
+                        </div>
+                        <div class="inc-tier-row">
+                            <span>≥</span>
+                            <input type="number" id="incWdH1" class="inc-input" step="0.5" min="0" oninput="onIncentiveConfigChange()">
+                            <span>hr → NT$</span>
+                            <input type="number" id="incWdA1" class="inc-input" step="100" min="0" oninput="onIncentiveConfigChange()">
+                        </div>
+                        <div class="inc-tier-row">
+                            <span>≥</span>
+                            <input type="number" id="incWdH2" class="inc-input" step="0.5" min="0" oninput="onIncentiveConfigChange()">
+                            <span>hr → NT$</span>
+                            <input type="number" id="incWdA2" class="inc-input" step="100" min="0" oninput="onIncentiveConfigChange()">
+                        </div>
+                    </div>
+
+                    <!-- 假日級距 -->
+                    <div class="inc-settings-group" style="grid-column: 1 / -1;">
+                        <h4 data-i18n="inc_cfg_hol_title">3. 假日加班獎金級距 (Y)</h4>
+                        <div style="display: flex; flex-wrap: wrap; gap: 15px; justify-content: space-between;">
+                            <div class="inc-tier-row" style="margin-bottom:0;">
+                                <span>≥</span>
+                                <input type="number" id="incHolH0" class="inc-input" step="0.5" min="0" oninput="onIncentiveConfigChange()">
+                                <span>hr → NT$</span>
+                                <input type="number" id="incHolA0" class="inc-input" step="100" min="0" oninput="onIncentiveConfigChange()">
+                            </div>
+                            <div class="inc-tier-row" style="margin-bottom:0;">
+                                <span>≥</span>
+                                <input type="number" id="incHolH1" class="inc-input" step="0.5" min="0" oninput="onIncentiveConfigChange()">
+                                <span>hr → NT$</span>
+                                <input type="number" id="incHolA1" class="inc-input" step="100" min="0" oninput="onIncentiveConfigChange()">
+                            </div>
+                            <div class="inc-tier-row" style="margin-bottom:0;">
+                                <span>≥</span>
+                                <input type="number" id="incHolH2" class="inc-input" step="0.5" min="0" oninput="onIncentiveConfigChange()">
+                                <span>hr → NT$</span>
+                                <input type="number" id="incHolA2" class="inc-input" step="100" min="0" oninput="onIncentiveConfigChange()">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="inc-settings-footer">
+                    <button class="btn-reset-inc" onclick="resetIncentiveConfig()" data-i18n="inc_cfg_reset">↺ 恢復預設規則</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- 獨立出來的：明細表 -->
     <div style="background: #fff; padding: 20px 15px; border-radius: 10px; border: 1px solid var(--border-color); margin-bottom: 25px;">
         <div class="collapsible-header" onclick="toggleSection('sec-table-content', 'sec-table-icon')">
@@ -805,7 +1099,29 @@
             'def_d1': '勞保費', 'def_d2': '健保費', 'def_d3': '眷保費', 'def_d4': '餐費扣抵', 'badge_ot': '➕ 加班', 'badge_leave': '➖ 請假', 'unit_yuan': '元',
             'sun': '日', 'mon': '一', 'tue': '二', 'wed': '三', 'thu': '四', 'fri': '五', 'sat': '六',
             'badge_rest': '休', 'badge_regular': '例', 'badge_national': '國', 'badge_typhoon': '颱', 'auto_detect': '系統自動判定',
-            'shift_a': 'A班 (六休 日例)', 'shift_b': 'B班 (日休 一例)', 'shift_c': 'C班 (一休 二例)', 'shift_d': 'D班 (二休 三例)', 'shift_e': 'E班 (三休 四例)', 'shift_f': 'F班 (四休 五例)', 'shift_g': 'G班 (五休 六例)', 'shift_h': 'H班 (一休 日例)'
+            'shift_a': 'A班 (六休 日例)', 'shift_b': 'B班 (日休 一例)', 'shift_c': 'C班 (一休 二例)', 'shift_d': 'D班 (二休 三例)', 'shift_e': 'E班 (三休 四例)', 'shift_f': 'F班 (四休 五例)', 'shift_g': 'G班 (五休 六例)', 'shift_h': 'H班 (一休 日例)',
+            'inc_title': '🏆 加班激勵獎金（獨立計算）',
+            'inc_weekday_title': '平日加班激勵獎金 (X)',
+            'inc_holiday_title': '假日加班激勵獎金 (Y)',
+            'inc_total_title': '激勵獎金合計',
+            'inc_not_merged': '※ 不併入月薪與加班費結算',
+            'inc_pass': '✅ 符合發放資格',
+            'inc_fail': '⛔ 未達發放資格',
+            'inc_gate_leave': '請假時數',
+            'inc_gate_wd': '平日加班',
+            'inc_hours_prefix': '累計',
+            'inc_next_tier': (h, amt) => `再加 ${h}h 升級 NT$${amt.toLocaleString('en-US')}`,
+            'inc_max_tier': '已達最高級距',
+            'inc_unqualified_potential': (amt) => `（達資格原可領 NT$${amt.toLocaleString('en-US')}）`,
+            'inc_cfg_toggle': '⚙️ 激勵獎金規則設定（門檻 / 金額 / 區間）',
+            'inc_cfg_gate_title': '1. 發放資格與計算區間',
+            'inc_cfg_max_leave': '請假時數上限 (hr)',
+            'inc_cfg_min_wd': '平日加班最低門檻 (hr)',
+            'inc_cfg_cycle': '計算區間 (起日 ~ 迄日)',
+            'inc_cfg_wd_title': '2. 平日加班獎金級距 (X)',
+            'inc_cfg_hol_title': '3. 假日加班獎金級距 (Y)',
+            'inc_cfg_reset': '↺ 恢復預設規則',
+            'inc_cfg_reset_confirm': '確定要將激勵獎金的門檻與金額恢復為預設值嗎？'
         },
         'vi': {
             'sys_title': '💰 Tính Lương & Làm Thêm Giờ', 'status_tag': 'Tháng Độc Lập / Đồng Bộ', 'lang_btn': '🌐 中文版',
@@ -833,7 +1149,29 @@
             'def_d1': 'Bảo hiểm LĐ', 'def_d2': 'Bảo hiểm YT', 'def_d3': 'Bảo hiểm NPT', 'def_d4': 'Khấu trừ tiền ăn', 'badge_ot': '➕ Tăng ca', 'badge_leave': '➖ Phép', 'unit_yuan': 'VND',
             'sun': 'CN', 'mon': 'T2', 'tue': 'T3', 'wed': 'T4', 'thu': 'T5', 'fri': 'T6', 'sat': 'T7',
             'badge_rest': 'N', 'badge_regular': 'L', 'badge_national': 'Q', 'badge_typhoon': 'Bão', 'auto_detect': 'Tự động',
-            'shift_a': 'Ca A (T7 Nghỉ, CN Lễ)', 'shift_b': 'Ca B (CN Nghỉ, T2 Lễ)', 'shift_c': 'Ca C (T2 Nghỉ, T3 Lễ)', 'shift_d': 'Ca D (T3 Nghỉ, T4 Lễ)', 'shift_e': 'Ca E (T4 Nghỉ, T5 Lễ)', 'shift_f': 'Ca F (T5 Nghỉ, T6 Lễ)', 'shift_g': 'Ca G (T6 Nghỉ, T7 Lễ)', 'shift_h': 'Ca H (T2 Nghỉ, CN Lễ)'
+            'shift_a': 'Ca A (T7 Nghỉ, CN Lễ)', 'shift_b': 'Ca B (CN Nghỉ, T2 Lễ)', 'shift_c': 'Ca C (T2 Nghỉ, T3 Lễ)', 'shift_d': 'Ca D (T3 Nghỉ, T4 Lễ)', 'shift_e': 'Ca E (T4 Nghỉ, T5 Lễ)', 'shift_f': 'Ca F (T5 Nghỉ, T6 Lễ)', 'shift_g': 'Ca G (T6 Nghỉ, T7 Lễ)', 'shift_h': 'Ca H (T2 Nghỉ, CN Lễ)',
+            'inc_title': '🏆 Thưởng Khuyến Khích Tăng Ca (Độc Lập)',
+            'inc_weekday_title': 'Thưởng tăng ca ngày thường (X)',
+            'inc_holiday_title': 'Thưởng tăng ca ngày nghỉ (Y)',
+            'inc_total_title': 'Tổng thưởng khuyến khích',
+            'inc_not_merged': '※ Không gộp vào lương tháng & tiền tăng ca',
+            'inc_pass': '✅ Đủ điều kiện nhận thưởng',
+            'inc_fail': '⛔ Chưa đủ điều kiện',
+            'inc_gate_leave': 'Giờ nghỉ phép',
+            'inc_gate_wd': 'Tăng ca thường',
+            'inc_hours_prefix': 'Tích lũy',
+            'inc_next_tier': (h, amt) => `Thêm ${h}h để lên NT$${amt.toLocaleString('en-US')}`,
+            'inc_max_tier': 'Đã đạt mức cao nhất',
+            'inc_unqualified_potential': (amt) => `(Nếu đủ ĐK: NT$${amt.toLocaleString('en-US')})`,
+            'inc_cfg_toggle': '⚙️ Cài đặt quy tắc thưởng (Điều kiện / Mức thưởng / Chu kỳ)',
+            'inc_cfg_gate_title': '1. Điều kiện & Chu kỳ tính',
+            'inc_cfg_max_leave': 'Giới hạn giờ nghỉ phép (hr)',
+            'inc_cfg_min_wd': 'Tăng ca thường tối thiểu (hr)',
+            'inc_cfg_cycle': 'Chu kỳ (Từ ngày ~ Đến ngày)',
+            'inc_cfg_wd_title': '2. Mức thưởng tăng ca ngày thường (X)',
+            'inc_cfg_hol_title': '3. Mức thưởng tăng ca ngày nghỉ (Y)',
+            'inc_cfg_reset': '↺ Khôi phục mặc định',
+            'inc_cfg_reset_confirm': 'Khôi phục tất cả quy tắc thưởng khuyến khích về mặc định?'
         }
     };
 
@@ -887,8 +1225,29 @@
         'H': { rest: 1, regular: 0 }
     };
 
+    const DEFAULT_INCENTIVE_CONFIG = {
+        cycle: { startDay: 26, endDay: 25, startMonthOffset: -1 },
+        eligibility: {
+            maxLeaveHours: 16,
+            minWeekdayOvertimeHours: 30,
+            excludedLeaveTypes: [],
+            applyGateToHolidayBonus: true
+        },
+        weekdayTiers: [
+            { minHours: 30, amount: 1000 },
+            { minHours: 40, amount: 1500 },
+            { minHours: 50, amount: 2000 }
+        ],
+        holidayTiers: [
+            { minHours: 16, amount: 1500 },
+            { minHours: 24, amount: 2000 },
+            { minHours: 32, amount: 3000 }
+        ]
+    };
+
     let records = [];
     let monthlyConfigs = {}; 
+    let incentiveConfig = JSON.parse(JSON.stringify(DEFAULT_INCENTIVE_CONFIG));
     const STORAGE_KEY = 'salaryApp_DynamicMonth_Data';
 
     function toggleSection(contentId, iconId) {
@@ -905,6 +1264,7 @@
 
     window.onload = function() {
         loadMemory(); 
+        loadIncentiveConfigToUI();
         const today = new Date();
         document.getElementById('recordDate').valueAsDate = today;
         buildMonthDropdown();
@@ -1014,6 +1374,16 @@
                         ]
                     };
                 }
+                if (data.incentiveConfig) {
+                    incentiveConfig = {
+                        cycle: { ...DEFAULT_INCENTIVE_CONFIG.cycle, ...(data.incentiveConfig.cycle || {}) },
+                        eligibility: { ...DEFAULT_INCENTIVE_CONFIG.eligibility, ...(data.incentiveConfig.eligibility || {}) },
+                        weekdayTiers: Array.isArray(data.incentiveConfig.weekdayTiers) && data.incentiveConfig.weekdayTiers.length === 3
+                            ? data.incentiveConfig.weekdayTiers : JSON.parse(JSON.stringify(DEFAULT_INCENTIVE_CONFIG.weekdayTiers)),
+                        holidayTiers: Array.isArray(data.incentiveConfig.holidayTiers) && data.incentiveConfig.holidayTiers.length === 3
+                            ? data.incentiveConfig.holidayTiers : JSON.parse(JSON.stringify(DEFAULT_INCENTIVE_CONFIG.holidayTiers))
+                    };
+                }
                 return true;
             } catch (e) { 
                 console.error("Local storage load failed", e);
@@ -1030,7 +1400,12 @@
             rate_rst1: document.getElementById('rate_rst1').value, rate_rst2: document.getElementById('rate_rst2').value,
             rate_rst3: document.getElementById('rate_rst3').value, rate_hol: document.getElementById('rate_hol').value,
         };
-        const data = { settings: settings, monthlyConfigs: monthlyConfigs, records: records };
+        const data = {
+            settings: settings,
+            monthlyConfigs: monthlyConfigs,
+            records: records,
+            incentiveConfig: incentiveConfig
+        };
         localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
     }
     
@@ -1364,7 +1739,6 @@
     }
 
     function renderTrendChart(selectedMonth) {
-        // --- 1. 當月預估實領卡片 (渲染至上方 filter-box，數字顏色連動漲跌趨勢，含平日/休假日加班拆解) ---
         const today = new Date();
         const realCurrentMonthStr = getSalaryMonth(today.toISOString().split('T')[0]);
         
@@ -1389,7 +1763,6 @@
             </div>
         `;
         
-        // --- 2. 已結算月份指標卡片 (渲染至趨勢分析區塊) ---
         const latestCompleted = getLatestCompletedMonthStr();
         let rightCardMonth = isMonthCompleted(selectedMonth) ? selectedMonth : latestCompleted;
         
@@ -1412,7 +1785,6 @@
             </div>
         `;
 
-        // --- 3. 歷史長條圖 (固定顯示 latestCompleted 往前推 6 個月) ---
         let months = [];
         let [y, m] = latestCompleted.split('-').map(Number);
         
@@ -1990,10 +2362,210 @@
             document.getElementById('dashFinal').innerText = `$ ${finalSalary.toLocaleString('en-US')}`;
 
             renderTrendChart(selectedMonth);
+            renderIncentiveBonusSection(selectedMonth);
 
         } catch(e) {
             console.error("UI Update Failed:", e);
         }
+    }
+
+    /* =====================================================================
+     * 獨立模組：加班激勵獎金引擎 (Config-Driven，不影響原本薪資計算)
+     * ===================================================================== */
+    function loadIncentiveConfigToUI() {
+        document.getElementById('incCfgMaxLeave').value = incentiveConfig.eligibility.maxLeaveHours;
+        document.getElementById('incCfgMinWd').value = incentiveConfig.eligibility.minWeekdayOvertimeHours;
+        document.getElementById('incCfgStartDay').value = incentiveConfig.cycle.startDay;
+        document.getElementById('incCfgEndDay').value = incentiveConfig.cycle.endDay;
+
+        for (let i = 0; i < 3; i++) {
+            document.getElementById(`incWdH${i}`).value = incentiveConfig.weekdayTiers[i].minHours;
+            document.getElementById(`incWdA${i}`).value = incentiveConfig.weekdayTiers[i].amount;
+            document.getElementById(`incHolH${i}`).value = incentiveConfig.holidayTiers[i].minHours;
+            document.getElementById(`incHolA${i}`).value = incentiveConfig.holidayTiers[i].amount;
+        }
+    }
+
+    function onIncentiveConfigChange() {
+        const startDay = Math.min(31, Math.max(1, parseInt(document.getElementById('incCfgStartDay').value) || 26));
+        const endDay = Math.min(31, Math.max(1, parseInt(document.getElementById('incCfgEndDay').value) || 25));
+
+        incentiveConfig.cycle.startDay = startDay;
+        incentiveConfig.cycle.endDay = endDay;
+        incentiveConfig.cycle.startMonthOffset = startDay > 15 ? -1 : 0;
+
+        incentiveConfig.eligibility.maxLeaveHours = parseFloat(document.getElementById('incCfgMaxLeave').value) || 0;
+        incentiveConfig.eligibility.minWeekdayOvertimeHours = parseFloat(document.getElementById('incCfgMinWd').value) || 0;
+
+        for (let i = 0; i < 3; i++) {
+            incentiveConfig.weekdayTiers[i] = {
+                minHours: parseFloat(document.getElementById(`incWdH${i}`).value) || 0,
+                amount: parseFloat(document.getElementById(`incWdA${i}`).value) || 0
+            };
+            incentiveConfig.holidayTiers[i] = {
+                minHours: parseFloat(document.getElementById(`incHolH${i}`).value) || 0,
+                amount: parseFloat(document.getElementById(`incHolA${i}`).value) || 0
+            };
+        }
+
+        saveMemory();
+        const selectedMonth = document.getElementById('filterMonth').value;
+        renderIncentiveBonusSection(selectedMonth);
+    }
+
+    function resetIncentiveConfig() {
+        if (!confirm(t('inc_cfg_reset_confirm'))) return;
+        incentiveConfig = JSON.parse(JSON.stringify(DEFAULT_INCENTIVE_CONFIG));
+        loadIncentiveConfigToUI();
+        saveMemory();
+        const selectedMonth = document.getElementById('filterMonth').value;
+        renderIncentiveBonusSection(selectedMonth);
+    }
+
+    const IncentiveBonusEngine = (() => {
+        function formatDateStr(d) {
+            return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        }
+
+        function getCycleRange(monthStr, cycleCfg) {
+            const [y, m] = monthStr.split('-').map(Number);
+            const offset = cycleCfg.startMonthOffset ?? -1;
+            const startD = new Date(y, m - 1 + offset, cycleCfg.startDay);
+            let endD = new Date(y, m + offset, cycleCfg.endDay);
+            if (endD.getMonth() !== (m + offset + 12) % 12) {
+                endD = new Date(y, m + offset + 1, 0);
+            }
+            return { startStr: formatDateStr(startD), endStr: formatDateStr(endD) };
+        }
+
+        function evaluateTier(hours, tiers) {
+            const sorted = [...tiers].sort((a, b) => a.minHours - b.minHours);
+            let matched = null;
+            let nextTier = null;
+            for (const tier of sorted) {
+                if (hours >= tier.minHours) matched = tier;
+                else { nextTier = tier; break; }
+            }
+            return {
+                amount: matched ? matched.amount : 0,
+                nextTier: nextTier ? {
+                    minHours: nextTier.minHours,
+                    amount: nextTier.amount,
+                    hoursNeeded: Number((nextTier.minHours - hours).toFixed(2))
+                } : null
+            };
+        }
+
+        function calculate(normalizedRecords, monthStr, config) {
+            const range = getCycleRange(monthStr, config.cycle);
+
+            const stats = normalizedRecords.reduce((acc, rec) => {
+                if (rec.workDate >= range.startStr && rec.workDate <= range.endStr) {
+                    acc.weekdayOtHours += rec.weekdayOtHours;
+                    acc.holidayOtHours += rec.holidayOtHours;
+                    acc.leaveHours += rec.leaveHours;
+                }
+                return acc;
+            }, { weekdayOtHours: 0, holidayOtHours: 0, leaveHours: 0 });
+
+            stats.weekdayOtHours = Number(stats.weekdayOtHours.toFixed(2));
+            stats.holidayOtHours = Number(stats.holidayOtHours.toFixed(2));
+            stats.leaveHours = Number(stats.leaveHours.toFixed(2));
+
+            const passLeave = stats.leaveHours <= config.eligibility.maxLeaveHours;
+            const passWeekdayOt = stats.weekdayOtHours >= config.eligibility.minWeekdayOvertimeHours;
+            const isEligible = passLeave && passWeekdayOt;
+
+            const wdEval = evaluateTier(stats.weekdayOtHours, config.weekdayTiers);
+            const holEval = evaluateTier(stats.holidayOtHours, config.holidayTiers);
+
+            const weekdayBonus = isEligible ? wdEval.amount : 0;
+            const holidayBonus = (isEligible || !config.eligibility.applyGateToHolidayBonus) ? holEval.amount : 0;
+
+            return {
+                range,
+                stats,
+                eligibility: { isEligible, passLeave, passWeekdayOt },
+                weekday: { hours: stats.weekdayOtHours, bonus: weekdayBonus, potential: wdEval.amount, nextTier: wdEval.nextTier },
+                holiday: { hours: stats.holidayOtHours, bonus: holidayBonus, potential: holEval.amount, nextTier: holEval.nextTier },
+                totalBonus: weekdayBonus + holidayBonus
+            };
+        }
+
+        return { calculate };
+    })();
+
+    // Adapter 層：只讀現有 records 與 resolveDayType，轉換為引擎標準格式
+    function adaptRecordsForIncentive(rawRecords, selectedMonth, config) {
+        const excluded = config.eligibility.excludedLeaveTypes || [];
+        return rawRecords.map(r => {
+            let weekdayOtHours = 0;
+            let holidayOtHours = 0;
+            let leaveHours = 0;
+
+            if (r.mainType === '加班') {
+                let effectiveSubType = r.subType;
+                if (r.subType !== '颱風假') {
+                    const dt = resolveDayType(r.date, selectedMonth);
+                    if (dt === 'restday') effectiveSubType = '休假日';
+                    else if (dt === 'regularHoliday') effectiveSubType = '例假日';
+                    else if (dt === 'nationalHoliday') effectiveSubType = '國定假日';
+                    else effectiveSubType = '工作日';
+                }
+                if (effectiveSubType === '平日' || effectiveSubType === '工作日') {
+                    weekdayOtHours = Number(r.hours) || 0;
+                } else {
+                    holidayOtHours = Number(r.hours) || 0;
+                }
+            } else if (r.mainType === '請假') {
+                if (!excluded.includes(r.subType)) {
+                    leaveHours = Number(r.hours) || 0;
+                }
+            }
+
+            return { workDate: r.date, weekdayOtHours, holidayOtHours, leaveHours };
+        });
+    }
+
+    // 渲染獨立獎金區塊 UI
+    function renderIncentiveBonusSection(selectedMonth) {
+        if (!selectedMonth) return;
+        const normalized = adaptRecordsForIncentive(records, selectedMonth, incentiveConfig);
+        const res = IncentiveBonusEngine.calculate(normalized, selectedMonth, incentiveConfig);
+        const cfg = incentiveConfig.eligibility;
+
+        document.getElementById('incPeriodText').innerText = `${res.range.startStr} ~ ${res.range.endStr}`;
+
+        const badge = document.getElementById('incStatusBadge');
+        badge.className = `incentive-badge ${res.eligibility.isEligible ? 'pass' : 'fail'}`;
+        badge.innerText = res.eligibility.isEligible ? t('inc_pass') : t('inc_fail');
+
+        document.getElementById('incGateRow').innerHTML = `
+            <span class="gate-pill ${res.eligibility.passLeave ? 'ok' : 'ng'}">
+                ${res.eligibility.passLeave ? '✔' : '✖'} ${t('inc_gate_leave')}：${res.stats.leaveHours} / ${cfg.maxLeaveHours}h
+            </span>
+            <span class="gate-pill ${res.eligibility.passWeekdayOt ? 'ok' : 'ng'}">
+                ${res.eligibility.passWeekdayOt ? '✔' : '✖'} ${t('inc_gate_wd')}：${res.stats.weekdayOtHours} / ${cfg.minWeekdayOvertimeHours}h
+            </span>
+        `;
+
+        const formatSub = (item) => {
+            const nextTxt = item.nextTier
+                ? i18n[currentLang].inc_next_tier(item.nextTier.hoursNeeded, item.nextTier.amount)
+                : t('inc_max_tier');
+            const potTxt = (!res.eligibility.isEligible && item.potential > 0)
+                ? `<br>${i18n[currentLang].inc_unqualified_potential(item.potential)}`
+                : '';
+            return `${t('inc_hours_prefix')} ${item.hours}h · ${nextTxt}${potTxt}`;
+        };
+
+        document.getElementById('incWeekdayBonus').innerText = `NT$ ${res.weekday.bonus.toLocaleString('en-US')}`;
+        document.getElementById('incWeekdaySub').innerHTML = formatSub(res.weekday);
+
+        document.getElementById('incHolidayBonus').innerText = `NT$ ${res.holiday.bonus.toLocaleString('en-US')}`;
+        document.getElementById('incHolidaySub').innerHTML = formatSub(res.holiday);
+
+        document.getElementById('incTotalBonus').innerText = `NT$ ${res.totalBonus.toLocaleString('en-US')}`;
     }
 </script>
 
