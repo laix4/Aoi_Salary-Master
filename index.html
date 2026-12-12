@@ -450,7 +450,7 @@
             background: #fff;
             border: 2px solid var(--primary-color);
             border-radius: 10px;
-            padding: 20px;
+            padding: 18px 20px;
             margin-bottom: 25px;
             box-shadow: 0 4px 10px rgba(94, 72, 132, 0.08);
         }
@@ -460,9 +460,9 @@
             align-items: center;
             flex-wrap: wrap;
             gap: 10px;
-            border-bottom: 1px dashed var(--border-color);
-            padding-bottom: 12px;
-            margin-bottom: 15px;
+            cursor: pointer;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
         }
         .incentive-title-wrap {
             display: flex;
@@ -479,14 +479,26 @@
             border-radius: 6px;
             font-weight: bold;
         }
+        .incentive-header-right {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
         .incentive-badge {
             font-size: 13px;
             font-weight: bold;
             padding: 5px 12px;
             border-radius: 20px;
+            white-space: nowrap;
         }
         .incentive-badge.pass { background: #eef7ed; color: #27ae60; border: 1px solid #c8e6c9; }
         .incentive-badge.fail { background: #fff0ea; color: var(--danger-color); border: 1px solid rgba(255, 127, 80, 0.4); }
+
+        .incentive-body {
+            margin-top: 14px;
+            padding-top: 15px;
+            border-top: 1px dashed var(--border-color);
+        }
 
         .incentive-gate-row {
             display: flex;
@@ -582,6 +594,28 @@
         }
         .inc-field-row:last-child { margin-bottom: 0; }
         .inc-field-row label { font-weight: bold; color: #555; margin: 0; }
+        .inc-checkbox-row {
+            margin-top: 12px;
+            padding-top: 10px;
+            border-top: 1px dashed #eaeaea;
+        }
+        .inc-checkbox-row label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+            font-weight: bold;
+            color: var(--primary-color);
+            cursor: pointer;
+            margin: 0;
+        }
+        .inc-checkbox-row input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            accent-color: var(--primary-color);
+            cursor: pointer;
+            flex-shrink: 0;
+        }
         .inc-input {
             width: 90px;
             padding: 6px 8px;
@@ -665,6 +699,9 @@
             .summary-dashboard.has-night { grid-template-columns: repeat(2, 1fr); }
             .summary-dashboard.has-night #dashNightItem { grid-column: span 2; }
             
+            .incentive-card { padding: 15px; }
+            .incentive-header-right { width: 100%; justify-content: space-between; }
+            .incentive-badge { white-space: normal; line-height: 1.3; }
             .incentive-grid { grid-template-columns: 1fr; }
             .inc-settings-grid { grid-template-columns: 1fr; }
             .inc-input { width: 76px; }
@@ -732,6 +769,132 @@
                 <span id="rangeEndYM"></span><input type="number" id="cycleEnd" class="inline-day-edit" min="1" max="31" onchange="onConfigInputChange()">
             </div>
             <span class="edit-hint" data-i18n="period_edit_hint">(點擊日期即可修改計薪週期)</span>
+        </div>
+    </div>
+
+    <!-- 獨立模組：加班激勵獎金（不併入月薪與加班費，預設收摺，達標時直接於標籤顯示總額） -->
+    <div class="incentive-card" id="incentiveBonusSection">
+        <div class="incentive-header" onclick="toggleSection('inc-main-content', 'inc-main-icon')">
+            <div class="incentive-title-wrap">
+                <h3 data-i18n="inc_title">🏆 加班激勵獎金（獨立計算）</h3>
+                <span class="incentive-period-tag" id="incPeriodText">--</span>
+            </div>
+            <div class="incentive-header-right">
+                <span class="incentive-badge fail" id="incStatusBadge">--</span>
+                <span id="inc-main-icon" class="toggle-icon" style="transform: rotate(-90deg);">▼</span>
+            </div>
+        </div>
+
+        <div id="inc-main-content" class="incentive-body" style="display: none;">
+            <div class="incentive-gate-row" id="incGateRow"></div>
+
+            <div class="incentive-grid">
+                <div class="incentive-box">
+                    <div class="ib-label" data-i18n="inc_weekday_title">平日加班激勵獎金 (X)</div>
+                    <div class="ib-amount" id="incWeekdayBonus">NT$ 0</div>
+                    <div class="ib-sub" id="incWeekdaySub">--</div>
+                </div>
+                <div class="incentive-box">
+                    <div class="ib-label" data-i18n="inc_holiday_title">假日加班激勵獎金 (Y)</div>
+                    <div class="ib-amount" id="incHolidayBonus">NT$ 0</div>
+                    <div class="ib-sub" id="incHolidaySub">--</div>
+                </div>
+                <div class="incentive-box total">
+                    <div class="ib-label" data-i18n="inc_total_title">激勵獎金合計</div>
+                    <div class="ib-amount" id="incTotalBonus">NT$ 0</div>
+                    <div class="ib-sub" data-i18n="inc_not_merged">※ 不併入月薪與加班費結算</div>
+                </div>
+            </div>
+
+            <!-- 可折疊：激勵獎金規則設定面板 -->
+            <div class="inc-settings-wrap">
+                <div class="inc-settings-toggle" onclick="toggleSection('inc-settings-content', 'inc-settings-icon')">
+                    <span data-i18n="inc_cfg_toggle">⚙️ 激勵獎金規則設定（門檻 / 金額 / 區間）</span>
+                    <span id="inc-settings-icon" class="toggle-icon" style="transform: rotate(-90deg);">▼</span>
+                </div>
+                <div id="inc-settings-content" class="inc-settings-body" style="display: none;">
+                    <div class="inc-settings-grid">
+                        <!-- 資格與區間 -->
+                        <div class="inc-settings-group">
+                            <h4 data-i18n="inc_cfg_gate_title">1. 發放資格與計算區間</h4>
+                            <div class="inc-field-row">
+                                <label data-i18n="inc_cfg_max_leave">請假時數上限 (hr)</label>
+                                <input type="number" id="incCfgMaxLeave" class="inc-input" step="0.5" min="0" oninput="onIncentiveConfigChange()">
+                            </div>
+                            <div class="inc-field-row">
+                                <label data-i18n="inc_cfg_min_wd">平日加班最低門檻 (hr)</label>
+                                <input type="number" id="incCfgMinWd" class="inc-input" step="0.5" min="0" oninput="onIncentiveConfigChange()">
+                            </div>
+                            <div class="inc-field-row">
+                                <label data-i18n="inc_cfg_cycle">計算區間 (起日 ~ 迄日)</label>
+                                <div style="display:flex; align-items:center; gap:6px;">
+                                    <input type="number" id="incCfgStartDay" class="inc-input" style="width:58px;" min="1" max="31" oninput="onIncentiveConfigChange()">
+                                    <span>~</span>
+                                    <input type="number" id="incCfgEndDay" class="inc-input" style="width:58px;" min="1" max="31" oninput="onIncentiveConfigChange()">
+                                </div>
+                            </div>
+                            <div class="inc-checkbox-row">
+                                <label>
+                                    <input type="checkbox" id="incCfgExcludeSpecialLeave" onchange="onIncentiveConfigChange()">
+                                    <span data-i18n="inc_cfg_exclude_special">特休與年假不計入請假時數上限</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- 平日級距 -->
+                        <div class="inc-settings-group">
+                            <h4 data-i18n="inc_cfg_wd_title">2. 平日加班獎金級距 (X)</h4>
+                            <div class="inc-tier-row">
+                                <span>≥</span>
+                                <input type="number" id="incWdH0" class="inc-input" step="0.5" min="0" oninput="onIncentiveConfigChange()">
+                                <span>hr → NT$</span>
+                                <input type="number" id="incWdA0" class="inc-input" step="100" min="0" oninput="onIncentiveConfigChange()">
+                            </div>
+                            <div class="inc-tier-row">
+                                <span>≥</span>
+                                <input type="number" id="incWdH1" class="inc-input" step="0.5" min="0" oninput="onIncentiveConfigChange()">
+                                <span>hr → NT$</span>
+                                <input type="number" id="incWdA1" class="inc-input" step="100" min="0" oninput="onIncentiveConfigChange()">
+                            </div>
+                            <div class="inc-tier-row">
+                                <span>≥</span>
+                                <input type="number" id="incWdH2" class="inc-input" step="0.5" min="0" oninput="onIncentiveConfigChange()">
+                                <span>hr → NT$</span>
+                                <input type="number" id="incWdA2" class="inc-input" step="100" min="0" oninput="onIncentiveConfigChange()">
+                            </div>
+                        </div>
+
+                        <!-- 假日級距 -->
+                        <div class="inc-settings-group" style="grid-column: 1 / -1;">
+                            <h4 data-i18n="inc_cfg_hol_title">3. 假日加班獎金級距 (Y)</h4>
+                            <div style="display: flex; flex-wrap: wrap; gap: 15px; justify-content: space-between;">
+                                <div class="inc-tier-row" style="margin-bottom:0;">
+                                    <span>≥</span>
+                                    <input type="number" id="incHolH0" class="inc-input" step="0.5" min="0" oninput="onIncentiveConfigChange()">
+                                    <span>hr → NT$</span>
+                                    <input type="number" id="incHolA0" class="inc-input" step="100" min="0" oninput="onIncentiveConfigChange()">
+                                </div>
+                                <div class="inc-tier-row" style="margin-bottom:0;">
+                                    <span>≥</span>
+                                    <input type="number" id="incHolH1" class="inc-input" step="0.5" min="0" oninput="onIncentiveConfigChange()">
+                                    <span>hr → NT$</span>
+                                    <input type="number" id="incHolA1" class="inc-input" step="100" min="0" oninput="onIncentiveConfigChange()">
+                                </div>
+                                <div class="inc-tier-row" style="margin-bottom:0;">
+                                    <span>≥</span>
+                                    <input type="number" id="incHolH2" class="inc-input" step="0.5" min="0" oninput="onIncentiveConfigChange()">
+                                    <span>hr → NT$</span>
+                                    <input type="number" id="incHolA2" class="inc-input" step="100" min="0" oninput="onIncentiveConfigChange()">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="inc-settings-footer">
+                        <button class="btn-reset-inc" onclick="resetIncentiveConfig()" data-i18n="inc_cfg_reset">↺ 恢復預設規則</button>
+                    </div>
+                </div>
+            </div>
         </div>
     </div>
 
@@ -887,121 +1050,6 @@
         </div>
     </div>
 
-    <!-- 獨立模組：加班激勵獎金（不併入月薪與加班費） -->
-    <div class="incentive-card" id="incentiveBonusSection">
-        <div class="incentive-header">
-            <div class="incentive-title-wrap">
-                <h3 data-i18n="inc_title">🏆 加班激勵獎金（獨立計算）</h3>
-                <span class="incentive-period-tag" id="incPeriodText">--</span>
-            </div>
-            <span class="incentive-badge fail" id="incStatusBadge">--</span>
-        </div>
-
-        <div class="incentive-gate-row" id="incGateRow"></div>
-
-        <div class="incentive-grid">
-            <div class="incentive-box">
-                <div class="ib-label" data-i18n="inc_weekday_title">平日加班激勵獎金 (X)</div>
-                <div class="ib-amount" id="incWeekdayBonus">NT$ 0</div>
-                <div class="ib-sub" id="incWeekdaySub">--</div>
-            </div>
-            <div class="incentive-box">
-                <div class="ib-label" data-i18n="inc_holiday_title">假日加班激勵獎金 (Y)</div>
-                <div class="ib-amount" id="incHolidayBonus">NT$ 0</div>
-                <div class="ib-sub" id="incHolidaySub">--</div>
-            </div>
-            <div class="incentive-box total">
-                <div class="ib-label" data-i18n="inc_total_title">激勵獎金合計</div>
-                <div class="ib-amount" id="incTotalBonus">NT$ 0</div>
-                <div class="ib-sub" data-i18n="inc_not_merged">※ 不併入月薪與加班費結算</div>
-            </div>
-        </div>
-
-        <!-- 可折疊：激勵獎金規則設定面板 -->
-        <div class="inc-settings-wrap">
-            <div class="inc-settings-toggle" onclick="toggleSection('inc-settings-content', 'inc-settings-icon')">
-                <span data-i18n="inc_cfg_toggle">⚙️ 激勵獎金規則設定（門檻 / 金額 / 區間）</span>
-                <span id="inc-settings-icon" class="toggle-icon" style="transform: rotate(-90deg);">▼</span>
-            </div>
-            <div id="inc-settings-content" class="inc-settings-body" style="display: none;">
-                <div class="inc-settings-grid">
-                    <!-- 資格與區間 -->
-                    <div class="inc-settings-group">
-                        <h4 data-i18n="inc_cfg_gate_title">1. 發放資格與計算區間</h4>
-                        <div class="inc-field-row">
-                            <label data-i18n="inc_cfg_max_leave">請假時數上限 (hr)</label>
-                            <input type="number" id="incCfgMaxLeave" class="inc-input" step="0.5" min="0" oninput="onIncentiveConfigChange()">
-                        </div>
-                        <div class="inc-field-row">
-                            <label data-i18n="inc_cfg_min_wd">平日加班最低門檻 (hr)</label>
-                            <input type="number" id="incCfgMinWd" class="inc-input" step="0.5" min="0" oninput="onIncentiveConfigChange()">
-                        </div>
-                        <div class="inc-field-row">
-                            <label data-i18n="inc_cfg_cycle">計算區間 (起日 ~ 迄日)</label>
-                            <div style="display:flex; align-items:center; gap:6px;">
-                                <input type="number" id="incCfgStartDay" class="inc-input" style="width:58px;" min="1" max="31" oninput="onIncentiveConfigChange()">
-                                <span>~</span>
-                                <input type="number" id="incCfgEndDay" class="inc-input" style="width:58px;" min="1" max="31" oninput="onIncentiveConfigChange()">
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- 平日級距 -->
-                    <div class="inc-settings-group">
-                        <h4 data-i18n="inc_cfg_wd_title">2. 平日加班獎金級距 (X)</h4>
-                        <div class="inc-tier-row">
-                            <span>≥</span>
-                            <input type="number" id="incWdH0" class="inc-input" step="0.5" min="0" oninput="onIncentiveConfigChange()">
-                            <span>hr → NT$</span>
-                            <input type="number" id="incWdA0" class="inc-input" step="100" min="0" oninput="onIncentiveConfigChange()">
-                        </div>
-                        <div class="inc-tier-row">
-                            <span>≥</span>
-                            <input type="number" id="incWdH1" class="inc-input" step="0.5" min="0" oninput="onIncentiveConfigChange()">
-                            <span>hr → NT$</span>
-                            <input type="number" id="incWdA1" class="inc-input" step="100" min="0" oninput="onIncentiveConfigChange()">
-                        </div>
-                        <div class="inc-tier-row">
-                            <span>≥</span>
-                            <input type="number" id="incWdH2" class="inc-input" step="0.5" min="0" oninput="onIncentiveConfigChange()">
-                            <span>hr → NT$</span>
-                            <input type="number" id="incWdA2" class="inc-input" step="100" min="0" oninput="onIncentiveConfigChange()">
-                        </div>
-                    </div>
-
-                    <!-- 假日級距 -->
-                    <div class="inc-settings-group" style="grid-column: 1 / -1;">
-                        <h4 data-i18n="inc_cfg_hol_title">3. 假日加班獎金級距 (Y)</h4>
-                        <div style="display: flex; flex-wrap: wrap; gap: 15px; justify-content: space-between;">
-                            <div class="inc-tier-row" style="margin-bottom:0;">
-                                <span>≥</span>
-                                <input type="number" id="incHolH0" class="inc-input" step="0.5" min="0" oninput="onIncentiveConfigChange()">
-                                <span>hr → NT$</span>
-                                <input type="number" id="incHolA0" class="inc-input" step="100" min="0" oninput="onIncentiveConfigChange()">
-                            </div>
-                            <div class="inc-tier-row" style="margin-bottom:0;">
-                                <span>≥</span>
-                                <input type="number" id="incHolH1" class="inc-input" step="0.5" min="0" oninput="onIncentiveConfigChange()">
-                                <span>hr → NT$</span>
-                                <input type="number" id="incHolA1" class="inc-input" step="100" min="0" oninput="onIncentiveConfigChange()">
-                            </div>
-                            <div class="inc-tier-row" style="margin-bottom:0;">
-                                <span>≥</span>
-                                <input type="number" id="incHolH2" class="inc-input" step="0.5" min="0" oninput="onIncentiveConfigChange()">
-                                <span>hr → NT$</span>
-                                <input type="number" id="incHolA2" class="inc-input" step="100" min="0" oninput="onIncentiveConfigChange()">
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="inc-settings-footer">
-                    <button class="btn-reset-inc" onclick="resetIncentiveConfig()" data-i18n="inc_cfg_reset">↺ 恢復預設規則</button>
-                </div>
-            </div>
-        </div>
-    </div>
-
     <!-- 獨立出來的：明細表 -->
     <div style="background: #fff; padding: 20px 15px; border-radius: 10px; border: 1px solid var(--border-color); margin-bottom: 25px;">
         <div class="collapsible-header" onclick="toggleSection('sec-table-content', 'sec-table-icon')">
@@ -1032,16 +1080,20 @@
         </div>
     </div>
 
-    <!-- 月度薪資趨勢圖表與已結算指標卡片 -->
+    <!-- 月度薪資趨勢圖表與已結算指標卡片（預設收摺） -->
     <div style="background: #fff; padding: 20px 15px; border-radius: 10px; border: 1px solid var(--border-color); margin-bottom: 25px;">
-        <h3 style="margin: 0 0 15px 0; color: var(--primary-color);" data-i18n="trend_title">📊 月度薪資趨勢分析</h3>
-        
-        <!-- 已結算月份指標卡片 -->
-        <div class="trend-cards-container" id="trendIndicatorCards"></div>
+        <div class="collapsible-header" onclick="toggleSection('sec-trend-content', 'sec-trend-icon')">
+            <h3 style="margin: 0; color: var(--primary-color);" data-i18n="trend_title">📊 月度薪資趨勢分析</h3>
+            <span id="sec-trend-icon" class="toggle-icon" style="transform: rotate(-90deg);">▼</span>
+        </div>
+        <div id="sec-trend-content" class="collapsible-content" style="display: none;">
+            <!-- 已結算月份指標卡片 -->
+            <div class="trend-cards-container" id="trendIndicatorCards"></div>
 
-        <!-- 歷史趨勢長條圖 -->
-        <div class="chart-container">
-            <div class="chart-bars" id="chartBars"></div>
+            <!-- 歷史趨勢長條圖 -->
+            <div class="chart-container">
+                <div class="chart-bars" id="chartBars"></div>
+            </div>
         </div>
     </div>
     
@@ -1118,6 +1170,7 @@
             'inc_cfg_max_leave': '請假時數上限 (hr)',
             'inc_cfg_min_wd': '平日加班最低門檻 (hr)',
             'inc_cfg_cycle': '計算區間 (起日 ~ 迄日)',
+            'inc_cfg_exclude_special': '特休與年假不計入請假時數上限',
             'inc_cfg_wd_title': '2. 平日加班獎金級距 (X)',
             'inc_cfg_hol_title': '3. 假日加班獎金級距 (Y)',
             'inc_cfg_reset': '↺ 恢復預設規則',
@@ -1155,7 +1208,7 @@
             'inc_holiday_title': 'Thưởng tăng ca ngày nghỉ (Y)',
             'inc_total_title': 'Tổng thưởng khuyến khích',
             'inc_not_merged': '※ Không gộp vào lương tháng & tiền tăng ca',
-            'inc_pass': '✅ Đủ điều kiện nhận thưởng',
+            'inc_pass': '✅ Đủ điều kiện',
             'inc_fail': '⛔ Chưa đủ điều kiện',
             'inc_gate_leave': 'Giờ nghỉ phép',
             'inc_gate_wd': 'Tăng ca thường',
@@ -1168,6 +1221,7 @@
             'inc_cfg_max_leave': 'Giới hạn giờ nghỉ phép (hr)',
             'inc_cfg_min_wd': 'Tăng ca thường tối thiểu (hr)',
             'inc_cfg_cycle': 'Chu kỳ (Từ ngày ~ Đến ngày)',
+            'inc_cfg_exclude_special': 'Không tính phép năm vào giới hạn nghỉ phép',
             'inc_cfg_wd_title': '2. Mức thưởng tăng ca ngày thường (X)',
             'inc_cfg_hol_title': '3. Mức thưởng tăng ca ngày nghỉ (Y)',
             'inc_cfg_reset': '↺ Khôi phục mặc định',
@@ -2378,6 +2432,9 @@
         document.getElementById('incCfgStartDay').value = incentiveConfig.cycle.startDay;
         document.getElementById('incCfgEndDay').value = incentiveConfig.cycle.endDay;
 
+        const excluded = incentiveConfig.eligibility.excludedLeaveTypes || [];
+        document.getElementById('incCfgExcludeSpecialLeave').checked = excluded.includes('特休') || excluded.includes('年假');
+
         for (let i = 0; i < 3; i++) {
             document.getElementById(`incWdH${i}`).value = incentiveConfig.weekdayTiers[i].minHours;
             document.getElementById(`incWdA${i}`).value = incentiveConfig.weekdayTiers[i].amount;
@@ -2396,6 +2453,9 @@
 
         incentiveConfig.eligibility.maxLeaveHours = parseFloat(document.getElementById('incCfgMaxLeave').value) || 0;
         incentiveConfig.eligibility.minWeekdayOvertimeHours = parseFloat(document.getElementById('incCfgMinWd').value) || 0;
+
+        const excludeSpecial = document.getElementById('incCfgExcludeSpecialLeave').checked;
+        incentiveConfig.eligibility.excludedLeaveTypes = excludeSpecial ? ['特休', '年假'] : [];
 
         for (let i = 0; i < 3; i++) {
             incentiveConfig.weekdayTiers[i] = {
@@ -2538,7 +2598,9 @@
 
         const badge = document.getElementById('incStatusBadge');
         badge.className = `incentive-badge ${res.eligibility.isEligible ? 'pass' : 'fail'}`;
-        badge.innerText = res.eligibility.isEligible ? t('inc_pass') : t('inc_fail');
+        badge.innerText = res.eligibility.isEligible
+            ? `${t('inc_pass')} · NT$ ${res.totalBonus.toLocaleString('en-US')}`
+            : t('inc_fail');
 
         document.getElementById('incGateRow').innerHTML = `
             <span class="gate-pill ${res.eligibility.passLeave ? 'ok' : 'ng'}">
