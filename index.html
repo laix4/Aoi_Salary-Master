@@ -224,6 +224,74 @@
             font-weight: normal;
         }
 
+        /* 月份區塊最下方的加班激勵獎金滑動式開關 (Toggle Switch) */
+        .incentive-toggle-bar {
+            margin-top: 14px;
+            display: flex;
+            justify-content: center;
+        }
+        .filter-box .incentive-toggle-bar label {
+            display: inline-flex !important;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+            font-size: 15px !important;
+            font-weight: bold;
+            color: var(--dashboard-bg);
+            background: var(--secondary-color);
+            padding: 8px 16px;
+            border-radius: 999px;
+            border: 1px solid var(--border-color);
+            user-select: none;
+            margin: 0;
+            transition: all 0.25s ease;
+        }
+        .filter-box .incentive-toggle-bar label:hover {
+            border-color: var(--primary-color);
+            background: var(--primary-light);
+        }
+        .switch-control {
+            position: relative;
+            display: inline-block;
+            width: 44px;
+            height: 24px;
+            flex-shrink: 0;
+        }
+        .switch-control input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+            position: absolute;
+        }
+        .switch-slider {
+            position: absolute;
+            inset: 0;
+            background-color: #cbd5e1;
+            border-radius: 999px;
+            transition: background-color 0.25s ease;
+        }
+        .switch-slider::before {
+            content: "";
+            position: absolute;
+            height: 18px;
+            width: 18px;
+            left: 3px;
+            bottom: 3px;
+            background-color: #fff;
+            border-radius: 50%;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+            transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .switch-control input:checked + .switch-slider {
+            background-color: var(--primary-color);
+        }
+        .switch-control input:checked + .switch-slider::before {
+            transform: translateX(20px);
+        }
+        .switch-control input:focus-visible + .switch-slider {
+            box-shadow: 0 0 0 3px var(--primary-light);
+        }
+
         .summary-row {
             display: flex; justify-content: space-between; align-items: center;
             padding-top: 12px; margin-top: 12px; border-top: 1px dashed rgba(94,72,132,0.3);
@@ -770,6 +838,17 @@
             </div>
             <span class="edit-hint" data-i18n="period_edit_hint">(點擊日期即可修改計薪週期)</span>
         </div>
+
+        <!-- 加班激勵獎金總開關 (Toggle Switch) -->
+        <div class="incentive-toggle-bar">
+            <label>
+                <span data-i18n="inc_feature_toggle">🏆 顯示加班激勵獎金</span>
+                <span class="switch-control">
+                    <input type="checkbox" id="toggleIncentiveFeature" checked onchange="onIncentiveFeatureToggle()">
+                    <span class="switch-slider"></span>
+                </span>
+            </label>
+        </div>
     </div>
 
     <!-- 獨立模組：加班激勵獎金（不併入月薪與加班費，預設收摺，達標時直接於標籤顯示總額） -->
@@ -1130,6 +1209,7 @@
             'select_month': '🔍 選擇要檢視與設定的月份：',
             'month_format': (y, m) => `${y} 年 ${m} 月份結算`, 
             'period_prefix': '區間：', 'period_to': ' 至 ', 'period_edit_hint': '(點擊日期即可修改計薪週期)',
+            'inc_feature_toggle': '🏆 顯示加班激勵獎金',
             'trend_title': '📊 月度薪資趨勢分析', 'trend_no_data': '尚無上月資料可供比較', 'trend_up': '較上月增加', 'trend_down': '較上月減少', 'trend_flat': '與上月持平', 
             'est_total_income_current': '當月預估實領', 'est_total_income_latest': '最新已結算總收入', 'est_total_income_selected': '薪資', 'top_ot_hours': '總加班時數：',
             'weekday_ot_hours': '平日總加班時數：', 'restday_ot_hours': '休假日總加班時數：',
@@ -1181,6 +1261,7 @@
             'select_month': '🔍 Chọn tháng để xem & cài đặt:', 
             'month_format': (y, m) => `Kỳ lương tháng ${m}/${y}`, 
             'period_prefix': 'Kỳ: ', 'period_to': ' đến ', 'period_edit_hint': '(Bấm vào ngày để sửa chu kỳ)',
+            'inc_feature_toggle': '🏆 Hiển thị thưởng khuyến khích tăng ca',
             'trend_title': '📊 Phân tích xu hướng lương', 'trend_no_data': 'Không có dữ liệu tháng trước để so sánh', 'trend_up': 'Tăng so với tháng trước', 'trend_down': 'Giảm so với tháng trước', 'trend_flat': 'Tương đương tháng trước', 
             'est_total_income_current': 'Thu nhập ước tính tháng này', 'est_total_income_latest': 'Thu nhập đã chốt mới nhất', 'est_total_income_selected': 'Thu nhập', 'top_ot_hours': 'Tổng giờ tăng ca: ',
             'weekday_ot_hours': 'Giờ tăng ca ngày thường: ', 'restday_ot_hours': 'Giờ tăng ca ngày nghỉ: ',
@@ -1280,6 +1361,7 @@
     };
 
     const DEFAULT_INCENTIVE_CONFIG = {
+        enabled: true,
         cycle: { startDay: 26, endDay: 25, startMonthOffset: -1 },
         eligibility: {
             maxLeaveHours: 16,
@@ -1430,6 +1512,7 @@
                 }
                 if (data.incentiveConfig) {
                     incentiveConfig = {
+                        enabled: data.incentiveConfig.enabled !== undefined ? data.incentiveConfig.enabled : true,
                         cycle: { ...DEFAULT_INCENTIVE_CONFIG.cycle, ...(data.incentiveConfig.cycle || {}) },
                         eligibility: { ...DEFAULT_INCENTIVE_CONFIG.eligibility, ...(data.incentiveConfig.eligibility || {}) },
                         weekdayTiers: Array.isArray(data.incentiveConfig.weekdayTiers) && data.incentiveConfig.weekdayTiers.length === 3
@@ -1801,11 +1884,12 @@
         let prevSalary1 = prevHasData1 ? getMonthlyStats(prevMonthStr1).salary : null;
         let statsCurrent = getMonthlyStats(realCurrentMonthStr);
         let currentTrendStatus = getTrendStatus(statsCurrent.salary, prevSalary1);
+        const showIncentiveDetails = incentiveConfig.enabled !== false;
         let trendHTML1 = buildTrendHTML(
             statsCurrent.salary,
             prevSalary1,
             statsCurrent.otHours,
-            { weekday: statsCurrent.weekdayOTHours, restday: statsCurrent.restdayOTHours }
+            showIncentiveDetails ? { weekday: statsCurrent.weekdayOTHours, restday: statsCurrent.restdayOTHours } : null
         );
         let leftTitle = t('est_total_income_current');
 
@@ -2426,7 +2510,26 @@
     /* =====================================================================
      * 獨立模組：加班激勵獎金引擎 (Config-Driven，不影響原本薪資計算)
      * ===================================================================== */
+    function applyIncentiveVisibility() {
+        const sec = document.getElementById('incentiveBonusSection');
+        if (sec) {
+            sec.style.display = (incentiveConfig.enabled !== false) ? 'block' : 'none';
+        }
+    }
+
+    function onIncentiveFeatureToggle() {
+        const toggleEl = document.getElementById('toggleIncentiveFeature');
+        incentiveConfig.enabled = toggleEl ? toggleEl.checked : true;
+        saveMemory();
+        applyIncentiveVisibility();
+        const selectedMonth = document.getElementById('filterMonth').value;
+        renderTrendChart(selectedMonth);
+    }
+
     function loadIncentiveConfigToUI() {
+        const toggleEl = document.getElementById('toggleIncentiveFeature');
+        if (toggleEl) toggleEl.checked = incentiveConfig.enabled !== false;
+
         document.getElementById('incCfgMaxLeave').value = incentiveConfig.eligibility.maxLeaveHours;
         document.getElementById('incCfgMinWd').value = incentiveConfig.eligibility.minWeekdayOvertimeHours;
         document.getElementById('incCfgStartDay').value = incentiveConfig.cycle.startDay;
@@ -2441,6 +2544,7 @@
             document.getElementById(`incHolH${i}`).value = incentiveConfig.holidayTiers[i].minHours;
             document.getElementById(`incHolA${i}`).value = incentiveConfig.holidayTiers[i].amount;
         }
+        applyIncentiveVisibility();
     }
 
     function onIncentiveConfigChange() {
@@ -2479,6 +2583,7 @@
         loadIncentiveConfigToUI();
         saveMemory();
         const selectedMonth = document.getElementById('filterMonth').value;
+        renderTrendChart(selectedMonth);
         renderIncentiveBonusSection(selectedMonth);
     }
 
@@ -2589,6 +2694,7 @@
 
     // 渲染獨立獎金區塊 UI
     function renderIncentiveBonusSection(selectedMonth) {
+        applyIncentiveVisibility();
         if (!selectedMonth) return;
         const normalized = adaptRecordsForIncentive(records, selectedMonth, incentiveConfig);
         const res = IncentiveBonusEngine.calculate(normalized, selectedMonth, incentiveConfig);
