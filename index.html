@@ -83,7 +83,7 @@
         .header-section {
             display: flex; flex-direction: column; gap: 12px;
             border-bottom: 2px solid var(--primary-color);
-            padding-bottom: 12px; margin-bottom: 25px; margin-top: 5px; 
+            padding-bottom: 12px; margin-bottom: 20px; margin-top: 5px; 
         }
 
         .editable-title {
@@ -103,6 +103,308 @@
         }
         .header-status-row .right-tags {
             display: flex; gap: 10px; align-items: center; justify-content: flex-end;
+        }
+
+        /* ================= 個人頭像與名稱膠囊模組 ================= */
+        .profile-widget {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            user-select: none;
+            margin: 10px auto 26px;
+        }
+
+        .avatar-circle {
+            position: relative;
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            background: #ffffff;
+            border: 1px solid rgba(94, 72, 132, 0.14);
+            box-shadow: 0 8px 24px rgba(94, 72, 132, 0.1);
+            overflow: hidden;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .avatar-circle:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 28px rgba(94, 72, 132, 0.16);
+        }
+
+        .avatar-media {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: none;
+            transform-origin: center center;
+            pointer-events: none;
+        }
+
+        .avatar-default {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: #9ca3af;
+            gap: 6px;
+            text-align: center;
+            padding: 0 16px;
+        }
+
+        .avatar-default svg {
+            width: 64px;
+            height: 64px;
+            fill: #d1d5db;
+        }
+
+        .avatar-default span {
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .avatar-overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(65, 48, 92, 0.42);
+            color: #fff;
+            font-size: 14px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transition: opacity 0.2s ease;
+        }
+
+        .avatar-circle:not(.is-empty):hover .avatar-overlay {
+            opacity: 1;
+        }
+
+        .name-pill {
+            position: relative;
+            z-index: 2;
+            margin-top: -26px;
+            background: #ffffff;
+            border: 1px solid rgba(94, 72, 132, 0.14);
+            border-radius: 9999px;
+            padding: 8px 22px;
+            box-shadow: 0 6px 18px rgba(94, 72, 132, 0.1);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 150px;
+            max-width: 260px;
+        }
+
+        .name-input {
+            border: none;
+            outline: none;
+            background: transparent;
+            text-align: center;
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--dashboard-bg);
+            width: 100%;
+            letter-spacing: 0.5px;
+            font-family: inherit;
+        }
+
+        .name-input::placeholder {
+            color: #9ca3af;
+            font-weight: 500;
+        }
+
+        /* 頭像互動選單 */
+        .avatar-menu {
+            position: absolute;
+            top: 212px;
+            z-index: 50;
+            background: #ffffff;
+            border: 1px solid rgba(94, 72, 132, 0.15);
+            border-radius: 16px;
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.14);
+            padding: 6px;
+            min-width: 195px;
+            display: none;
+            flex-direction: column;
+            gap: 2px;
+            animation: menuFadeIn 0.15s ease;
+        }
+
+        .avatar-menu.open {
+            display: flex;
+        }
+
+        @keyframes menuFadeIn {
+            from { opacity: 0; transform: translateY(-6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .menu-btn {
+            border: none;
+            background: transparent;
+            padding: 10px 14px;
+            border-radius: 10px;
+            text-align: left;
+            font-size: 14px;
+            font-weight: 600;
+            color: #374151;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: background 0.15s;
+            font-family: inherit;
+        }
+
+        .menu-btn:hover {
+            background: var(--primary-light);
+            color: var(--dashboard-bg);
+        }
+
+        .menu-btn.danger {
+            color: var(--danger-color);
+        }
+
+        .menu-btn.danger:hover {
+            background: #fff0ea;
+        }
+
+        /* 位置與縮放編輯彈窗 */
+        .crop-modal-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            background: rgba(15, 23, 42, 0.55);
+            backdrop-filter: blur(4px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+
+        .crop-modal-backdrop.open {
+            display: flex;
+        }
+
+        .crop-modal {
+            background: #ffffff;
+            border-radius: 24px;
+            width: 100%;
+            max-width: 340px;
+            padding: 24px 20px 20px;
+            box-shadow: 0 20px 48px rgba(0, 0, 0, 0.22);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .crop-modal-title {
+            margin: 0;
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--dashboard-bg);
+        }
+
+        .crop-hint {
+            margin: -10px 0 0;
+            font-size: 13px !important;
+            color: #6b7280;
+            text-align: center;
+        }
+
+        .crop-stage {
+            position: relative;
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            overflow: hidden;
+            background: #f3f4f6;
+            border: 2px dashed var(--primary-color);
+            box-shadow: inset 0 0 12px rgba(0, 0, 0, 0.08);
+            cursor: grab;
+            touch-action: none;
+        }
+
+        .crop-stage:active {
+            cursor: grabbing;
+        }
+
+        .crop-controls {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .zoom-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 13px;
+            font-weight: 600;
+            color: #4b5563;
+        }
+
+        .zoom-row input[type="range"] {
+            flex: 1;
+            accent-color: var(--primary-color);
+            cursor: pointer;
+        }
+
+        .crop-actions {
+            width: 100%;
+            display: flex;
+            gap: 8px;
+            margin-top: 4px;
+        }
+
+        .crop-btn {
+            flex: 1;
+            padding: 11px 12px;
+            border-radius: 12px;
+            border: none;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: opacity 0.15s, background 0.15s;
+            font-family: inherit;
+        }
+
+        .crop-btn.secondary {
+            background: #f3f4f6;
+            color: #374151;
+        }
+
+        .crop-btn.secondary:hover {
+            background: #e5e7eb;
+        }
+
+        .crop-btn.primary {
+            background: var(--primary-color);
+            color: #ffffff;
+        }
+
+        .crop-btn.primary:hover {
+            background: var(--primary-hover);
+        }
+
+        .reset-pos-link {
+            background: none;
+            border: none;
+            color: var(--primary-color);
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            padding: 2px 6px;
+            align-self: flex-end;
+            font-family: inherit;
         }
 
         h3 { color: rgb(80, 60, 110); margin-top: 0; font-size: 20px; }
@@ -814,6 +1116,32 @@
         </div>
     </div>
 
+    <!-- 個人頭像與名稱膠囊 (200x200) -->
+    <div class="profile-widget" id="profileWidget">
+        <div class="avatar-circle is-empty" id="avatarTrigger" title="點擊設定頭像">
+            <div class="avatar-default" id="avatarDefault">
+                <svg viewBox="0 0 24 24"><path d="M12 12c2.7 0 5-2.3 5-5s-2.3-5-5-5-5 2.3-5 5 2.3 5 5 5zm0 2c-3.3 0-10 1.7-10 5v3h20v-3c0-3.3-6.7-5-10-5z"/></svg>
+                <span data-i18n="profile_upload_hint">點擊上傳圖片／短影片</span>
+            </div>
+            <img id="avatarImg" class="avatar-media" alt="個人頭像" />
+            <video id="avatarVideo" class="avatar-media" autoplay loop muted playsinline></video>
+            <div class="avatar-overlay" data-i18n="profile_edit_overlay">編輯頭像</div>
+            <input type="file" id="avatarInput" accept="image/*,video/mp4,video/webm,video/quicktime" hidden />
+        </div>
+
+        <!-- 底部重疊名稱膠囊 -->
+        <div class="name-pill">
+            <input type="text" id="userNameInput" class="name-input" placeholder="輸入你的名稱" data-i18n="profile_name_ph" maxlength="16" />
+        </div>
+
+        <!-- 頭像操作選單 -->
+        <div class="avatar-menu" id="avatarMenu">
+            <button type="button" class="menu-btn" id="btnUploadNew" data-i18n="profile_menu_upload">📷 更換圖片／短影片</button>
+            <button type="button" class="menu-btn" id="btnOpenCrop" data-i18n="profile_menu_crop">✂️ 調整位置與縮放</button>
+            <button type="button" class="menu-btn danger" id="btnResetDefault" data-i18n="profile_menu_reset">🔄 重設為預設頭像</button>
+        </div>
+    </div>
+
     <!-- 月份選擇、當月預估實領與區間設定整合面板 -->
     <div class="filter-box">
         <div class="filter-layout">
@@ -1211,10 +1539,44 @@
     </div>
 </div>
 
+<!-- 頭像位置與縮放編輯彈窗 -->
+<div class="crop-modal-backdrop" id="cropModal">
+    <div class="crop-modal">
+        <h3 class="crop-modal-title" data-i18n="profile_crop_title">調整頭像位置與縮放</h3>
+        <p class="crop-hint" data-i18n="profile_crop_hint">在圓框內拖曳移動畫面，拉動滑桿縮放</p>
+
+        <div class="crop-stage" id="cropStage">
+            <img id="cropImg" class="avatar-media" alt="預覽" />
+            <video id="cropVideo" class="avatar-media" autoplay loop muted playsinline></video>
+        </div>
+
+        <div class="crop-controls">
+            <div class="zoom-row">
+                <span data-i18n="profile_zoom_out">縮小</span>
+                <input type="range" id="zoomSlider" min="1" max="3" step="0.02" value="1" />
+                <span data-i18n="profile_zoom_in">放大</span>
+            </div>
+            <button type="button" class="reset-pos-link" id="btnResetTransform" data-i18n="profile_reset_pos">↺ 歸零置中</button>
+        </div>
+
+        <div class="crop-actions">
+            <button type="button" class="crop-btn secondary" id="btnCancelCrop" data-i18n="profile_btn_cancel">取消</button>
+            <button type="button" class="crop-btn primary" id="btnSaveCrop" data-i18n="profile_btn_save">套用設定</button>
+        </div>
+    </div>
+</div>
+
 <script>
     const i18n = {
         'zh': {
             'sys_title': '💰 薪資與加班費結算系統', 'status_tag': '月份獨立 / 雲端同步', 'lang_btn': '🌐 Tiếng Việt',
+            'profile_upload_hint': '點擊上傳圖片／短影片', 'profile_edit_overlay': '編輯頭像', 'profile_name_ph': '輸入你的名稱',
+            'profile_menu_upload': '📷 更換圖片／短影片', 'profile_menu_crop': '✂️ 調整位置與縮放', 'profile_menu_reset': '🔄 重設為預設頭像',
+            'profile_crop_title': '調整頭像位置與縮放', 'profile_crop_hint': '在圓框內拖曳移動畫面，拉動滑桿縮放',
+            'profile_zoom_out': '縮小', 'profile_zoom_in': '放大', 'profile_reset_pos': '↺ 歸零置中',
+            'profile_btn_cancel': '取消', 'profile_btn_save': '套用設定',
+            'profile_reset_confirm': '確定要清除目前頭像並恢復預設嗎？',
+            'profile_size_err': (mb) => `檔案請小於 ${mb}MB，以確保載入流暢！`,
             'select_month': '🔍 選擇要檢視與設定的月份：',
             'month_format': (y, m) => `${y} 年 ${m} 月份結算`, 
             'period_prefix': '區間：', 'period_to': ' 至 ', 'period_edit_hint': '(點擊日期即可修改計薪週期)',
@@ -1267,6 +1629,13 @@
         },
         'vi': {
             'sys_title': '💰 Tính Lương & Làm Thêm Giờ', 'status_tag': 'Tháng Độc Lập / Đồng Bộ', 'lang_btn': '🌐 中文版',
+            'profile_upload_hint': 'Nhấn tải ảnh / video ngắn', 'profile_edit_overlay': 'Sửa ảnh đại diện', 'profile_name_ph': 'Nhập tên của bạn',
+            'profile_menu_upload': '📷 Đổi ảnh / video ngắn', 'profile_menu_crop': '✂️ Chỉnh vị trí & thu phóng', 'profile_menu_reset': '🔄 Đặt lại mặc định',
+            'profile_crop_title': 'Chỉnh vị trí & thu phóng', 'profile_crop_hint': 'Kéo khung tròn để di chuyển, kéo thanh để thu phóng',
+            'profile_zoom_out': 'Thu nhỏ', 'profile_zoom_in': 'Phóng to', 'profile_reset_pos': '↺ Về chính giữa',
+            'profile_btn_cancel': 'Hủy', 'profile_btn_save': 'Áp dụng',
+            'profile_reset_confirm': 'Bạn có chắc muốn xóa ảnh đại diện hiện tại và đặt lại mặc định?',
+            'profile_size_err': (mb) => `Vui lòng chọn tệp nhỏ hơn ${mb}MB để tải mượt mà!`,
             'select_month': '🔍 Chọn tháng để xem & cài đặt:', 
             'month_format': (y, m) => `Kỳ lương tháng ${m}/${y}`, 
             'period_prefix': 'Kỳ: ', 'period_to': ' đến ', 'period_edit_hint': '(Bấm vào ngày để sửa chu kỳ)',
@@ -1557,8 +1926,13 @@
     
     function saveGlobalRates() { saveMemory(); updateUI(); }
 
-    function clearMemory() {
-        if(confirm(t('alert_clear'))) { localStorage.removeItem(STORAGE_KEY); location.reload(); }
+    async function clearMemory() {
+        if(confirm(t('alert_clear'))) {
+            localStorage.removeItem(STORAGE_KEY);
+            localStorage.removeItem('profile_user_name');
+            try { await ProfileAvatarModule.clearAll(); } catch (e) {}
+            location.reload();
+        }
     }
 
     function getNextDate(dateStr) {
@@ -2517,8 +2891,8 @@
     }
 
     /* =====================================================================
-     * 獨立模組：加班激勵獎金引擎 (Config-Driven，不影響原本薪資計算)
-     * ===================================================================== */
+     - 獨立模組：加班激勵獎金引擎 (Config-Driven，不影響原本薪資計算)
+     - ===================================================================== */
     function applyIncentiveVisibility() {
         const sec = document.getElementById('incentiveBonusSection');
         if (sec) {
@@ -2744,6 +3118,283 @@
 
         document.getElementById('incTotalBonus').innerText = `NT$ ${res.totalBonus.toLocaleString('en-US')}`;
     }
+
+    /* =====================================================================
+     - 獨立模組：個人頭像 (200x200 圖片/短影片 + 拖曳縮放 + IndexedDB 持久化)
+     - ===================================================================== */
+    const ProfileAvatarModule = (() => {
+        const DB_NAME = 'SalaryApp_UserProfileDB';
+        const STORE_NAME = 'media';
+        const MAX_SIZE_MB = 15;
+
+        const profileWidget = document.getElementById('profileWidget');
+        const avatarTrigger = document.getElementById('avatarTrigger');
+        const avatarDefault = document.getElementById('avatarDefault');
+        const avatarImg = document.getElementById('avatarImg');
+        const avatarVideo = document.getElementById('avatarVideo');
+        const avatarInput = document.getElementById('avatarInput');
+        const userNameInput = document.getElementById('userNameInput');
+        const avatarMenu = document.getElementById('avatarMenu');
+
+        const cropModal = document.getElementById('cropModal');
+        const cropStage = document.getElementById('cropStage');
+        const cropImg = document.getElementById('cropImg');
+        const cropVideo = document.getElementById('cropVideo');
+        const zoomSlider = document.getElementById('zoomSlider');
+
+        let currentRecord = null;
+        let currentObjectUrl = null;
+        let draftTransform = { x: 0, y: 0, scale: 1 };
+        let pendingFile = null;
+        let previewUrl = null;
+
+        function openDB() {
+            return new Promise((resolve, reject) => {
+                const req = indexedDB.open(DB_NAME, 1);
+                req.onupgradeneeded = (e) => e.target.result.createObjectStore(STORE_NAME);
+                req.onsuccess = (e) => resolve(e.target.result);
+                req.onerror = (e) => reject(e.target.error);
+            });
+        }
+
+        async function saveProfileMedia(record) {
+            const db = await openDB();
+            return new Promise((resolve, reject) => {
+                const tx = db.transaction(STORE_NAME, 'readwrite');
+                tx.objectStore(STORE_NAME).put(record, 'avatar');
+                tx.oncomplete = resolve;
+                tx.onerror = reject;
+            });
+        }
+
+        async function loadProfileMedia() {
+            const db = await openDB();
+            return new Promise((resolve) => {
+                const tx = db.transaction(STORE_NAME, 'readonly');
+                const req = tx.objectStore(STORE_NAME).get('avatar');
+                req.onsuccess = () => resolve(req.result || null);
+                req.onerror = () => resolve(null);
+            });
+        }
+
+        async function deleteProfileMedia() {
+            const db = await openDB();
+            return new Promise((resolve, reject) => {
+                const tx = db.transaction(STORE_NAME, 'readwrite');
+                tx.objectStore(STORE_NAME).delete('avatar');
+                tx.oncomplete = resolve;
+                tx.onerror = reject;
+            });
+        }
+
+        function applyTransformStyle(el, { x, y, scale }) {
+            el.style.transform = `translate(${x}%, ${y}%) scale(${scale})`;
+        }
+
+        function renderMainAvatar(record) {
+            if (currentObjectUrl) URL.revokeObjectURL(currentObjectUrl);
+
+            if (!record || !record.blob) {
+                currentObjectUrl = null;
+                avatarTrigger.classList.add('is-empty');
+                avatarDefault.style.display = 'flex';
+                avatarImg.style.display = 'none';
+                avatarVideo.style.display = 'none';
+                avatarVideo.pause();
+                avatarVideo.removeAttribute('src');
+                return;
+            }
+
+            currentObjectUrl = URL.createObjectURL(record.blob);
+            const tf = record.transform || { x: 0, y: 0, scale: 1 };
+
+            avatarTrigger.classList.remove('is-empty');
+            avatarDefault.style.display = 'none';
+
+            if (record.type.startsWith('video/')) {
+                avatarImg.style.display = 'none';
+                avatarVideo.src = currentObjectUrl;
+                avatarVideo.style.display = 'block';
+                applyTransformStyle(avatarVideo, tf);
+                avatarVideo.play().catch(() => {});
+            } else {
+                avatarVideo.style.display = 'none';
+                avatarVideo.pause();
+                avatarImg.src = currentObjectUrl;
+                avatarImg.style.display = 'block';
+                applyTransformStyle(avatarImg, tf);
+            }
+        }
+
+        function closeMenu() {
+            avatarMenu.classList.remove('open');
+        }
+
+        avatarTrigger.addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (!currentRecord) {
+                avatarInput.click();
+            } else {
+                avatarMenu.classList.toggle('open');
+            }
+        });
+
+        document.addEventListener('click', (e) => {
+            if (!profileWidget.contains(e.target)) closeMenu();
+        });
+
+        document.getElementById('btnUploadNew').addEventListener('click', () => {
+            closeMenu();
+            avatarInput.click();
+        });
+
+        document.getElementById('btnOpenCrop').addEventListener('click', () => {
+            closeMenu();
+            if (currentRecord) {
+                pendingFile = null;
+                openCropModal(currentRecord.blob, currentRecord.type, currentRecord.transform);
+            }
+        });
+
+        document.getElementById('btnResetDefault').addEventListener('click', async () => {
+            closeMenu();
+            if (!confirm(t('profile_reset_confirm'))) return;
+            currentRecord = null;
+            await deleteProfileMedia();
+            renderMainAvatar(null);
+        });
+
+        avatarInput.addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            avatarInput.value = '';
+            if (!file) return;
+
+            if (file.size > MAX_SIZE_MB * 1024 * 1024) {
+                alert(i18n[currentLang].profile_size_err(MAX_SIZE_MB));
+                return;
+            }
+
+            pendingFile = file;
+            openCropModal(file, file.type, { x: 0, y: 0, scale: 1 });
+        });
+
+        function openCropModal(blob, type, initialTransform) {
+            if (previewUrl) URL.revokeObjectURL(previewUrl);
+            previewUrl = URL.createObjectURL(blob);
+
+            draftTransform = { ...(initialTransform || { x: 0, y: 0, scale: 1 }) };
+            zoomSlider.value = draftTransform.scale;
+
+            if (type.startsWith('video/')) {
+                cropImg.style.display = 'none';
+                cropVideo.src = previewUrl;
+                cropVideo.style.display = 'block';
+                cropVideo.play().catch(() => {});
+            } else {
+                cropVideo.style.display = 'none';
+                cropVideo.pause();
+                cropImg.src = previewUrl;
+                cropImg.style.display = 'block';
+            }
+
+            updatePreviewTransform();
+            cropModal.classList.add('open');
+        }
+
+        function closeCropModal() {
+            cropModal.classList.remove('open');
+            cropVideo.pause();
+            pendingFile = null;
+            if (previewUrl) {
+                URL.revokeObjectURL(previewUrl);
+                previewUrl = null;
+            }
+        }
+
+        function updatePreviewTransform() {
+            const activeEl = cropVideo.style.display === 'block' ? cropVideo : cropImg;
+            applyTransformStyle(activeEl, draftTransform);
+        }
+
+        let isDragging = false;
+        let startX = 0, startY = 0, originX = 0, originY = 0;
+
+        cropStage.addEventListener('pointerdown', (e) => {
+            isDragging = true;
+            startX = e.clientX;
+            startY = e.clientY;
+            originX = draftTransform.x;
+            originY = draftTransform.y;
+            cropStage.setPointerCapture(e.pointerId);
+        });
+
+        cropStage.addEventListener('pointermove', (e) => {
+            if (!isDragging) return;
+            const stageSize = cropStage.clientWidth || 200;
+            const dxPercent = ((e.clientX - startX) / stageSize) * 100;
+            const dyPercent = ((e.clientY - startY) / stageSize) * 100;
+
+            const limit = 50 * draftTransform.scale;
+            draftTransform.x = Math.max(-limit, Math.min(limit, originX + dxPercent));
+            draftTransform.y = Math.max(-limit, Math.min(limit, originY + dyPercent));
+            updatePreviewTransform();
+        });
+
+        cropStage.addEventListener('pointerup', (e) => {
+            isDragging = false;
+            cropStage.releasePointerCapture(e.pointerId);
+        });
+
+        zoomSlider.addEventListener('input', (e) => {
+            draftTransform.scale = parseFloat(e.target.value);
+            updatePreviewTransform();
+        });
+
+        document.getElementById('btnResetTransform').addEventListener('click', () => {
+            draftTransform = { x: 0, y: 0, scale: 1 };
+            zoomSlider.value = 1;
+            updatePreviewTransform();
+        });
+
+        document.getElementById('btnCancelCrop').addEventListener('click', closeCropModal);
+
+        document.getElementById('btnSaveCrop').addEventListener('click', async () => {
+            const targetBlob = pendingFile || currentRecord?.blob;
+            const targetType = pendingFile ? pendingFile.type : currentRecord?.type;
+            if (!targetBlob) return closeCropModal();
+
+            currentRecord = {
+                blob: targetBlob,
+                type: targetType,
+                transform: { ...draftTransform }
+            };
+
+            await saveProfileMedia(currentRecord);
+            renderMainAvatar(currentRecord);
+            closeCropModal();
+        });
+
+        userNameInput.addEventListener('input', (e) => {
+            localStorage.setItem('profile_user_name', e.target.value);
+        });
+
+        window.addEventListener('DOMContentLoaded', async () => {
+            const savedName = localStorage.getItem('profile_user_name');
+            if (savedName) userNameInput.value = savedName;
+
+            try {
+                const savedMedia = await loadProfileMedia();
+                if (savedMedia) {
+                    currentRecord = savedMedia;
+                    renderMainAvatar(currentRecord);
+                }
+            } catch (e) {
+                console.error('Avatar load failed:', e);
+            }
+        });
+
+        return { clearAll: deleteProfileMedia };
+    })();
 </script>
 
 </body>
