@@ -105,24 +105,24 @@
             display: flex; gap: 10px; align-items: center; justify-content: flex-end;
         }
 
-        /* ================= 個人頭像與名稱膠囊模組 ================= */
+        /* ================= 個人頭像與名稱膠囊模組 (120x120) ================= */
         .profile-widget {
             position: relative;
             display: flex;
             flex-direction: column;
             align-items: center;
             user-select: none;
-            margin: 10px auto 26px;
+            margin: 8px auto 22px;
         }
 
         .avatar-circle {
             position: relative;
-            width: 200px;
-            height: 200px;
+            width: 120px;
+            height: 120px;
             border-radius: 50%;
             background: #ffffff;
             border: 1px solid rgba(94, 72, 132, 0.14);
-            box-shadow: 0 8px 24px rgba(94, 72, 132, 0.1);
+            box-shadow: 0 6px 18px rgba(94, 72, 132, 0.1);
             overflow: hidden;
             cursor: pointer;
             display: flex;
@@ -133,7 +133,7 @@
 
         .avatar-circle:hover {
             transform: translateY(-2px);
-            box-shadow: 0 12px 28px rgba(94, 72, 132, 0.16);
+            box-shadow: 0 10px 22px rgba(94, 72, 132, 0.16);
         }
 
         .avatar-media {
@@ -151,20 +151,21 @@
             align-items: center;
             justify-content: center;
             color: #9ca3af;
-            gap: 6px;
+            gap: 4px;
             text-align: center;
-            padding: 0 16px;
+            padding: 0 10px;
         }
 
         .avatar-default svg {
-            width: 64px;
-            height: 64px;
+            width: 40px;
+            height: 40px;
             fill: #d1d5db;
         }
 
         .avatar-default span {
-            font-size: 13px;
+            font-size: 11px;
             font-weight: 600;
+            line-height: 1.2;
         }
 
         .avatar-overlay {
@@ -172,7 +173,7 @@
             inset: 0;
             background: rgba(65, 48, 92, 0.42);
             color: #fff;
-            font-size: 14px;
+            font-size: 13px;
             font-weight: 600;
             display: flex;
             align-items: center;
@@ -188,17 +189,17 @@
         .name-pill {
             position: relative;
             z-index: 2;
-            margin-top: -26px;
+            margin-top: -18px;
             background: #ffffff;
             border: 1px solid rgba(94, 72, 132, 0.14);
             border-radius: 9999px;
-            padding: 8px 22px;
-            box-shadow: 0 6px 18px rgba(94, 72, 132, 0.1);
+            padding: 6px 16px;
+            box-shadow: 0 4px 14px rgba(94, 72, 132, 0.1);
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            min-width: 150px;
-            max-width: 260px;
+            min-width: 110px;
+            max-width: 200px;
         }
 
         .name-input {
@@ -206,7 +207,7 @@
             outline: none;
             background: transparent;
             text-align: center;
-            font-size: 18px;
+            font-size: 15px;
             font-weight: 700;
             color: var(--dashboard-bg);
             width: 100%;
@@ -222,7 +223,7 @@
         /* 頭像互動選單 */
         .avatar-menu {
             position: absolute;
-            top: 212px;
+            top: 130px;
             z-index: 50;
             background: #ffffff;
             border: 1px solid rgba(94, 72, 132, 0.15);
@@ -1116,7 +1117,7 @@
         </div>
     </div>
 
-    <!-- 個人頭像與名稱膠囊 (200x200) -->
+    <!-- 個人頭像與名稱膠囊 (120x120) -->
     <div class="profile-widget" id="profileWidget">
         <div class="avatar-circle is-empty" id="avatarTrigger" title="點擊設定頭像">
             <div class="avatar-default" id="avatarDefault">
@@ -3120,7 +3121,7 @@
     }
 
     /* =====================================================================
-     - 獨立模組：個人頭像 (200x200 圖片/短影片 + 拖曳縮放 + IndexedDB 持久化)
+     - 獨立模組：個人頭像 (120x120 圖片/短影片 + 拖曳縮放 + IndexedDB 持久化)
      - ===================================================================== */
     const ProfileAvatarModule = (() => {
         const DB_NAME = 'SalaryApp_UserProfileDB';
