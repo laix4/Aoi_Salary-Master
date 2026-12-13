@@ -174,9 +174,8 @@
         .radio-group label { display: flex; align-items: center; gap: 8px; font-weight: bold; cursor: pointer; color: var(--dashboard-bg); font-size: 18px;}
         .radio-group input[type="radio"] { width: 22px; height: 22px; accent-color: var(--primary-color); }
 
-        .toggle-switch-group { background: #fdfaf6; padding: 12px 15px; border-radius: 8px; border: 1px solid #fce4ec; margin-top: 5px; margin-bottom: 15px;}
-        .toggle-switch-group label { display: flex; align-items: center; gap: 10px; cursor: pointer; margin: 0;}
-        .toggle-switch-group input[type="checkbox"] { width: 24px; height: 24px; accent-color: var(--night-color); cursor: pointer;}
+        .toggle-switch-group { background: #fdfaf6; padding: 12px 15px; border-radius: 8px; border: 1px solid #fce4ec; margin-top: 5px; margin-bottom: 15px; }
+        .toggle-switch-group label { display: flex; align-items: center; justify-content: space-between; gap: 12px; cursor: pointer; margin: 0; user-select: none; }
         
         /* 動態週期設定面板 */
         .period-range-box {
@@ -224,7 +223,7 @@
             font-weight: normal;
         }
 
-        /* 月份區塊最下方的加班激勵獎金滑動式開關 (Toggle Switch) */
+        /* 統一滑動式開關 (Toggle Switch) */
         .incentive-toggle-bar {
             margin-top: 14px;
             display: flex;
@@ -284,6 +283,12 @@
         }
         .switch-control input:checked + .switch-slider {
             background-color: var(--primary-color);
+        }
+        .switch-control.switch-danger input:checked + .switch-slider {
+            background-color: var(--danger-color);
+        }
+        .switch-control.switch-night input:checked + .switch-slider {
+            background-color: var(--night-color);
         }
         .switch-control input:checked + .switch-slider::before {
             transform: translateX(20px);
@@ -664,25 +669,20 @@
         .inc-field-row label { font-weight: bold; color: #555; margin: 0; }
         .inc-checkbox-row {
             margin-top: 12px;
-            padding-top: 10px;
+            padding-top: 12px;
             border-top: 1px dashed #eaeaea;
         }
         .inc-checkbox-row label {
             display: flex;
             align-items: center;
-            gap: 8px;
+            justify-content: space-between;
+            gap: 10px;
             font-size: 14px;
             font-weight: bold;
             color: var(--primary-color);
             cursor: pointer;
             margin: 0;
-        }
-        .inc-checkbox-row input[type="checkbox"] {
-            width: 18px;
-            height: 18px;
-            accent-color: var(--primary-color);
-            cursor: pointer;
-            flex-shrink: 0;
+            user-select: none;
         }
         .inc-input {
             width: 90px;
@@ -914,8 +914,11 @@
                             </div>
                             <div class="inc-checkbox-row">
                                 <label>
-                                    <input type="checkbox" id="incCfgExcludeSpecialLeave" onchange="onIncentiveConfigChange()">
                                     <span data-i18n="inc_cfg_exclude_special">特休與年假不計入請假時數上限</span>
+                                    <span class="switch-control">
+                                        <input type="checkbox" id="incCfgExcludeSpecialLeave" onchange="onIncentiveConfigChange()">
+                                        <span class="switch-slider"></span>
+                                    </span>
                                 </label>
                             </div>
                         </div>
@@ -983,8 +986,11 @@
             <h3 style="margin: 0; min-width: max-content;" data-i18n="cal_title">📅 當月出勤月曆</h3>
             <div class="toggle-switch-group" style="margin: 0; padding: 6px 12px; background: #fff5f5; border-color: #ffcdd2;">
                 <label>
-                    <input type="checkbox" id="calEditMode" onchange="updateUI()">
                     <span data-i18n="cal_edit_mode" style="font-size: 14px; font-weight: bold; color: var(--danger-color);">✏️ 開啟調休編輯模式</span>
+                    <span class="switch-control switch-danger">
+                        <input type="checkbox" id="calEditMode" onchange="updateUI()">
+                        <span class="switch-slider"></span>
+                    </span>
                 </label>
             </div>
         </div>
@@ -1007,8 +1013,11 @@
                     
                     <div class="toggle-switch-group" style="border-color: var(--primary-light);">
                         <label>
-                            <input type="checkbox" id="monthNightMode" onchange="onConfigInputChange()">
                             <span data-i18n="is_night_shift" style="font-size: 16px; font-weight: bold; color: var(--night-color);">🌙 夜班</span>
+                            <span class="switch-control switch-night">
+                                <input type="checkbox" id="monthNightMode" onchange="onConfigInputChange()">
+                                <span class="switch-slider"></span>
+                            </span>
                         </label>
                     </div>
 
