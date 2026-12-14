@@ -1081,11 +1081,12 @@
                 padding: 4px 0;
                 margin: 0;
             }
-            /* 左側三項：頂端對齊頭像頂端、底端對齊名稱膠囊底部、三項垂直均等排列 */
+            /* 左側三項：上方下移一行文字高度 (18px)、底端對齊名稱膠囊底部、三項垂直均等排列 */
             .header-status-row {
                 grid-column: 1;
                 grid-row: 2;
                 align-self: stretch;
+                padding-top: 18px;
                 justify-content: space-between;
                 align-items: flex-start;
                 gap: 0;
@@ -1164,7 +1165,7 @@
 <body>
 
 <div class="container">
-    <!-- Header：桌機左右分欄 / 手機標題置頂，左側三項與右側頭像上下對齊均等排列 -->
+    <!-- Header：桌機左右分欄 / 手機標題置頂，左側三項下移一行並均等排列 -->
     <div class="header-section">
         <input type="text" id="appTitle" class="editable-title" value="💰 薪資與加班費結算系統" onchange="saveMemory()">
         
