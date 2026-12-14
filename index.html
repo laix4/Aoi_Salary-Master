@@ -80,10 +80,25 @@
         }
         .btn-lang:hover { background: var(--primary-light); }
         
+        /* 頁首左右分欄：左側標題與按鈕、右側個人頭像 */
         .header-section {
-            display: flex; flex-direction: column; gap: 12px;
+            display: flex;
+            flex-direction: row;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
             border-bottom: 2px solid var(--primary-color);
-            padding-bottom: 12px; margin-bottom: 20px; margin-top: 5px; 
+            padding-bottom: 16px;
+            margin-bottom: 25px;
+            margin-top: 5px; 
+        }
+
+        .header-left {
+            flex: 1;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
         }
 
         .editable-title {
@@ -99,30 +114,39 @@
         }
         
         .header-status-row {
-            display: flex; justify-content: space-between; align-items: center; width: 100%; flex-wrap: wrap; gap: 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            width: 100%;
+            gap: 8px;
         }
-        .header-status-row .right-tags {
-            display: flex; gap: 10px; align-items: center; justify-content: flex-end;
+        .header-status-row .left-tags {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            justify-content: flex-start;
+            flex-wrap: wrap;
         }
 
-        /* ================= 個人頭像與名稱膠囊模組 (120x120) ================= */
+        /* ================= 個人頭像與名稱膠囊模組 (100x100 右上角) ================= */
         .profile-widget {
             position: relative;
             display: flex;
             flex-direction: column;
             align-items: center;
             user-select: none;
-            margin: 8px auto 22px;
+            margin: 0;
+            flex-shrink: 0;
         }
 
         .avatar-circle {
             position: relative;
-            width: 120px;
-            height: 120px;
+            width: 100px;
+            height: 100px;
             border-radius: 50%;
             background: #ffffff;
             border: 1px solid rgba(94, 72, 132, 0.14);
-            box-shadow: 0 6px 18px rgba(94, 72, 132, 0.1);
+            box-shadow: 0 5px 16px rgba(94, 72, 132, 0.1);
             overflow: hidden;
             cursor: pointer;
             display: flex;
@@ -133,7 +157,7 @@
 
         .avatar-circle:hover {
             transform: translateY(-2px);
-            box-shadow: 0 10px 22px rgba(94, 72, 132, 0.16);
+            box-shadow: 0 8px 20px rgba(94, 72, 132, 0.16);
         }
 
         .avatar-media {
@@ -151,19 +175,19 @@
             align-items: center;
             justify-content: center;
             color: #9ca3af;
-            gap: 4px;
+            gap: 3px;
             text-align: center;
-            padding: 0 10px;
+            padding: 0 8px;
         }
 
         .avatar-default svg {
-            width: 40px;
-            height: 40px;
+            width: 32px;
+            height: 32px;
             fill: #d1d5db;
         }
 
         .avatar-default span {
-            font-size: 11px;
+            font-size: 10px;
             font-weight: 600;
             line-height: 1.2;
         }
@@ -173,7 +197,7 @@
             inset: 0;
             background: rgba(65, 48, 92, 0.42);
             color: #fff;
-            font-size: 13px;
+            font-size: 12px;
             font-weight: 600;
             display: flex;
             align-items: center;
@@ -189,17 +213,17 @@
         .name-pill {
             position: relative;
             z-index: 2;
-            margin-top: -18px;
+            margin-top: -15px;
             background: #ffffff;
             border: 1px solid rgba(94, 72, 132, 0.14);
             border-radius: 9999px;
-            padding: 6px 16px;
-            box-shadow: 0 4px 14px rgba(94, 72, 132, 0.1);
+            padding: 4px 12px;
+            box-shadow: 0 4px 12px rgba(94, 72, 132, 0.1);
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            min-width: 110px;
-            max-width: 200px;
+            min-width: 92px;
+            max-width: 140px;
         }
 
         .name-input {
@@ -207,11 +231,11 @@
             outline: none;
             background: transparent;
             text-align: center;
-            font-size: 15px;
+            font-size: 13px;
             font-weight: 700;
             color: var(--dashboard-bg);
             width: 100%;
-            letter-spacing: 0.5px;
+            letter-spacing: 0.3px;
             font-family: inherit;
         }
 
@@ -220,10 +244,11 @@
             font-weight: 500;
         }
 
-        /* 頭像互動選單 */
+        /* 頭像互動選單（靠右對齊避免超出視窗） */
         .avatar-menu {
             position: absolute;
-            top: 130px;
+            top: 112px;
+            right: 0;
             z-index: 50;
             background: #ffffff;
             border: 1px solid rgba(94, 72, 132, 0.15);
@@ -1035,11 +1060,17 @@
             body { padding: 8px; font-size: 16px; }
             .container { padding: 15px; overflow-x: hidden; width: 100%; border-radius: 10px;}
             
-            .designer-tag, .btn-lang { font-size: 12px; padding: 6px 10px; }
-            .header-section { margin-top: 5px; flex-direction: column; align-items: stretch; gap: 10px; }
-            .editable-title { font-size: 24px; text-align: center; padding: 6px; margin: 0;}
-            .header-status-row { flex-direction: column; align-items: flex-start; gap: 12px; }
-            .header-status-row .right-tags { width: 100%; justify-content: space-between; }
+            .designer-tag, .btn-lang { font-size: 12px; padding: 5px 9px; }
+            .header-section {
+                margin-top: 5px;
+                flex-direction: row;
+                align-items: center;
+                gap: 12px;
+                padding-bottom: 14px;
+            }
+            .editable-title { font-size: 20px; text-align: left; padding: 4px 0; margin: 0;}
+            .header-status-row { align-items: flex-start; gap: 8px; }
+            .header-status-row .left-tags { width: 100%; justify-content: flex-start; gap: 6px; }
             
             .card { padding: 15px; }
             
@@ -1102,44 +1133,46 @@
 <body>
 
 <div class="container">
-    <!-- Header -->
+    <!-- Header：左側標題與按鈕 / 右側 100x100 頭像 -->
     <div class="header-section">
-        <input type="text" id="appTitle" class="editable-title" value="💰 薪資與加班費結算系統" onchange="saveMemory()">
-        <div class="header-status-row">
-            <span style="color: var(--primary-color); font-size: 14px; font-weight: bold; display: flex; align-items: center; gap: 5px;">
-                <span style="background: var(--success-color); width: 10px; height: 10px; border-radius: 50%; display: inline-block;"></span>
-                <span data-i18n="status_tag">月份獨立 / 雲端同步</span>
-            </span>
-            <div class="right-tags">
-                <button class="btn-lang" onclick="toggleLang()" data-i18n="lang_btn">🌐 Tiếng Việt</button>
-                <span class="designer-tag">Designed by laix4</span>
+        <div class="header-left">
+            <input type="text" id="appTitle" class="editable-title" value="💰 薪資與加班費結算系統" onchange="saveMemory()">
+            <div class="header-status-row">
+                <span style="color: var(--primary-color); font-size: 14px; font-weight: bold; display: flex; align-items: center; gap: 5px;">
+                    <span style="background: var(--success-color); width: 10px; height: 10px; border-radius: 50%; display: inline-block;"></span>
+                    <span data-i18n="status_tag">月份獨立 / 雲端同步</span>
+                </span>
+                <div class="left-tags">
+                    <button class="btn-lang" onclick="toggleLang()" data-i18n="lang_btn">🌐 Tiếng Việt</button>
+                    <span class="designer-tag">Designed by laix4</span>
+                </div>
             </div>
         </div>
-    </div>
 
-    <!-- 個人頭像與名稱膠囊 (120x120) -->
-    <div class="profile-widget" id="profileWidget">
-        <div class="avatar-circle is-empty" id="avatarTrigger" title="點擊設定頭像">
-            <div class="avatar-default" id="avatarDefault">
-                <svg viewBox="0 0 24 24"><path d="M12 12c2.7 0 5-2.3 5-5s-2.3-5-5-5-5 2.3-5 5 2.3 5 5 5zm0 2c-3.3 0-10 1.7-10 5v3h20v-3c0-3.3-6.7-5-10-5z"/></svg>
-                <span data-i18n="profile_upload_hint">點擊上傳圖片／短影片</span>
+        <!-- 個人頭像與名稱膠囊 (100x100 右上角) -->
+        <div class="profile-widget" id="profileWidget">
+            <div class="avatar-circle is-empty" id="avatarTrigger" title="點擊設定頭像">
+                <div class="avatar-default" id="avatarDefault">
+                    <svg viewBox="0 0 24 24"><path d="M12 12c2.7 0 5-2.3 5-5s-2.3-5-5-5-5 2.3-5 5 2.3 5 5 5zm0 2c-3.3 0-10 1.7-10 5v3h20v-3c0-3.3-6.7-5-10-5z"/></svg>
+                    <span data-i18n="profile_upload_hint">上傳圖片／影片</span>
+                </div>
+                <img id="avatarImg" class="avatar-media" alt="個人頭像" />
+                <video id="avatarVideo" class="avatar-media" autoplay loop muted playsinline></video>
+                <div class="avatar-overlay" data-i18n="profile_edit_overlay">編輯頭像</div>
+                <input type="file" id="avatarInput" accept="image/*,video/mp4,video/webm,video/quicktime" hidden />
             </div>
-            <img id="avatarImg" class="avatar-media" alt="個人頭像" />
-            <video id="avatarVideo" class="avatar-media" autoplay loop muted playsinline></video>
-            <div class="avatar-overlay" data-i18n="profile_edit_overlay">編輯頭像</div>
-            <input type="file" id="avatarInput" accept="image/*,video/mp4,video/webm,video/quicktime" hidden />
-        </div>
 
-        <!-- 底部重疊名稱膠囊 -->
-        <div class="name-pill">
-            <input type="text" id="userNameInput" class="name-input" placeholder="輸入你的名稱" data-i18n="profile_name_ph" maxlength="16" />
-        </div>
+            <!-- 底部重疊名稱膠囊 -->
+            <div class="name-pill">
+                <input type="text" id="userNameInput" class="name-input" placeholder="輸入名稱" data-i18n="profile_name_ph" maxlength="16" />
+            </div>
 
-        <!-- 頭像操作選單 -->
-        <div class="avatar-menu" id="avatarMenu">
-            <button type="button" class="menu-btn" id="btnUploadNew" data-i18n="profile_menu_upload">📷 更換圖片／短影片</button>
-            <button type="button" class="menu-btn" id="btnOpenCrop" data-i18n="profile_menu_crop">✂️ 調整位置與縮放</button>
-            <button type="button" class="menu-btn danger" id="btnResetDefault" data-i18n="profile_menu_reset">🔄 重設為預設頭像</button>
+            <!-- 頭像操作選單 -->
+            <div class="avatar-menu" id="avatarMenu">
+                <button type="button" class="menu-btn" id="btnUploadNew" data-i18n="profile_menu_upload">📷 更換圖片／短影片</button>
+                <button type="button" class="menu-btn" id="btnOpenCrop" data-i18n="profile_menu_crop">✂️ 調整位置與縮放</button>
+                <button type="button" class="menu-btn danger" id="btnResetDefault" data-i18n="profile_menu_reset">🔄 重設為預設頭像</button>
+            </div>
         </div>
     </div>
 
@@ -1571,7 +1604,7 @@
     const i18n = {
         'zh': {
             'sys_title': '💰 薪資與加班費結算系統', 'status_tag': '月份獨立 / 雲端同步', 'lang_btn': '🌐 Tiếng Việt',
-            'profile_upload_hint': '點擊上傳圖片／短影片', 'profile_edit_overlay': '編輯頭像', 'profile_name_ph': '輸入你的名稱',
+            'profile_upload_hint': '上傳圖片／影片', 'profile_edit_overlay': '編輯頭像', 'profile_name_ph': '輸入名稱',
             'profile_menu_upload': '📷 更換圖片／短影片', 'profile_menu_crop': '✂️ 調整位置與縮放', 'profile_menu_reset': '🔄 重設為預設頭像',
             'profile_crop_title': '調整頭像位置與縮放', 'profile_crop_hint': '在圓框內拖曳移動畫面，拉動滑桿縮放',
             'profile_zoom_out': '縮小', 'profile_zoom_in': '放大', 'profile_reset_pos': '↺ 歸零置中',
@@ -1630,7 +1663,7 @@
         },
         'vi': {
             'sys_title': '💰 Tính Lương & Làm Thêm Giờ', 'status_tag': 'Tháng Độc Lập / Đồng Bộ', 'lang_btn': '🌐 中文版',
-            'profile_upload_hint': 'Nhấn tải ảnh / video ngắn', 'profile_edit_overlay': 'Sửa ảnh đại diện', 'profile_name_ph': 'Nhập tên của bạn',
+            'profile_upload_hint': 'Tải ảnh / video', 'profile_edit_overlay': 'Sửa ảnh', 'profile_name_ph': 'Nhập tên',
             'profile_menu_upload': '📷 Đổi ảnh / video ngắn', 'profile_menu_crop': '✂️ Chỉnh vị trí & thu phóng', 'profile_menu_reset': '🔄 Đặt lại mặc định',
             'profile_crop_title': 'Chỉnh vị trí & thu phóng', 'profile_crop_hint': 'Kéo khung tròn để di chuyển, kéo thanh để thu phóng',
             'profile_zoom_out': 'Thu nhỏ', 'profile_zoom_in': 'Phóng to', 'profile_reset_pos': '↺ Về chính giữa',
@@ -3121,7 +3154,7 @@
     }
 
     /* =====================================================================
-     - 獨立模組：個人頭像 (120x120 圖片/短影片 + 拖曳縮放 + IndexedDB 持久化)
+     - 獨立模組：個人頭像 (100x100 圖片/短影片 + 拖曳縮放 + IndexedDB 持久化)
      - ===================================================================== */
     const ProfileAvatarModule = (() => {
         const DB_NAME = 'SalaryApp_UserProfileDB';
