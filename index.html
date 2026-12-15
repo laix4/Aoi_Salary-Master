@@ -1052,6 +1052,104 @@
         }
         .btn-reset-inc:hover { background: #fff0ea; }
 
+        /* ================= 上方快速新增加班紀錄模組 ================= */
+        .hidden { display: none !important; }
+
+        .quick-add-bar {
+            margin-bottom: 20px;
+        }
+
+        .quick-add-btn {
+            width: 100%;
+            padding: 14px 16px;
+            font-size: 17px;
+            font-weight: bold;
+            color: #fff;
+            background-color: var(--primary-color);
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            box-shadow: 0 4px 10px rgba(94, 72, 132, 0.28);
+            transition: transform 0.1s ease, background-color 0.2s ease;
+            font-family: inherit;
+        }
+        .quick-add-btn:hover { background-color: var(--primary-hover); }
+        .quick-add-btn:active { transform: scale(0.98); }
+        .quick-add-btn.is-triggered { background-color: var(--success-color); }
+
+        .quick-add-preview {
+            margin-top: 8px;
+            padding: 7px 12px;
+            font-size: 13px;
+            color: var(--text-muted);
+            background: #fff;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            text-align: center;
+            line-height: 1.4;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .quick-add-preview .preview-val {
+            font-weight: bold;
+            color: var(--dashboard-bg);
+        }
+        .quick-add-preview .preview-sep {
+            margin: 0 6px;
+            color: #cbd5e1;
+        }
+
+        /* 第 4 區塊內的快速鍵開關與自訂名稱設定 */
+        .quick-setting-box {
+            background: #fff;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 12px 14px;
+            margin-bottom: 16px;
+        }
+        .quick-toggle-label {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            cursor: pointer;
+            font-size: 15px;
+            font-weight: bold;
+            color: var(--dashboard-bg);
+            user-select: none;
+            margin: 0;
+        }
+        .quick-name-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px dashed var(--border-color);
+        }
+        .quick-name-row label {
+            font-size: 14px;
+            font-weight: bold;
+            color: #555;
+            white-space: nowrap;
+            margin: 0;
+        }
+        .quick-name-row input {
+            flex: 1;
+            min-width: 0;
+            padding: 8px 10px;
+            font-size: 15px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            outline: none;
+            font-family: inherit;
+        }
+        .quick-name-row input:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px var(--primary-light);
+        }
+
         @media (max-width: 1024px) {
             .main-layout { grid-template-columns: 1fr; }
             .filter-layout { grid-template-columns: 1fr; gap: 15px; }
@@ -1373,6 +1471,14 @@
         </div>
     </div>
 
+    <!-- 快速新增加班紀錄區塊（預設隱藏，由第 4 區塊開關控制） -->
+    <div id="quickAddOvertimeBar" class="quick-add-bar hidden">
+        <button type="button" id="btnQuickAddOvertime" class="quick-add-btn" onclick="triggerQuickAdd()">
+            新增加班紀錄
+        </button>
+        <div id="quickAddPreview" class="quick-add-preview"></div>
+    </div>
+
     <!-- 獨立出來的：全月圖 (月曆) -->
     <div style="background: #fff; padding: 20px 15px; border-radius: 10px; border: 1px solid var(--border-color); margin-bottom: 25px;">
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; flex-wrap: wrap; gap: 10px;">
@@ -1494,6 +1600,22 @@
         <div class="right-col">
             <div class="card" style="margin-bottom: 0;">
                 <h3 data-i18n="sec4_title">4. 每日加班 / 請假申報</h3>
+
+                <!-- 快速鍵啟用開關與自訂名稱設定 -->
+                <div class="quick-setting-box">
+                    <label for="toggleQuickAdd" class="quick-toggle-label">
+                        <span data-i18n="quick_add_toggle">⚡ 啟用上方快速鍵</span>
+                        <span class="switch-control">
+                            <input type="checkbox" id="toggleQuickAdd" onchange="onQuickAddSettingChange()">
+                            <span class="switch-slider"></span>
+                        </span>
+                    </label>
+                    <div id="quickNameRow" class="quick-name-row hidden">
+                        <label for="inputQuickAddName" data-i18n="quick_add_name_label">快速鍵名稱</label>
+                        <input type="text" id="inputQuickAddName" maxlength="20" data-i18n="quick_add_default" placeholder="新增加班紀錄" oninput="onQuickAddSettingChange()">
+                    </div>
+                </div>
+
                 <div class="form-group">
                     <div class="radio-group">
                         <label><input type="radio" name="mainType" value="加班" checked onchange="toggleRecordType()"> <span data-i18n="type_ot">➕ 加班</span></label>
@@ -1503,9 +1625,9 @@
                 <div id="dailyInputGrid">
                     <div class="form-group"><label data-i18n="date">日期 (出勤日)</label><input type="date" id="recordDate" onchange="onDateChange()"></div>
                     <div class="form-group"><label id="subTypeLabel" data-i18n="type">類型</label><select id="recordSubType" onchange="updateDefaultHours()"></select></div>
-                    <div class="form-group"><label id="hoursLabel" data-i18n="ext_ot_hours">加班時數</label><input type="number" id="recordHours" value="0" step="0.5" min="0"></div>
+                    <div class="form-group"><label id="hoursLabel" data-i18n="ext_ot_hours">加班時數</label><input type="number" id="recordHours" value="0" step="0.5" min="0" oninput="updateQuickAddPreview()"></div>
                     
-                    <div class="form-group" id="splitHoursWrapper" style="display:none;"><label data-i18n="normal_ot_hours">平日加班時數</label><input type="number" id="splitRecordHours" value="2.5" step="0.5" min="0"></div>
+                    <div class="form-group" id="splitHoursWrapper" style="display:none;"><label data-i18n="normal_ot_hours">平日加班時數</label><input type="number" id="splitRecordHours" value="2.5" step="0.5" min="0" oninput="updateQuickAddPreview()"></div>
                 </div>
 
                 <button class="btn-submit" onclick="addRecord()" data-i18n="btn_add_record">⬇️ 新增 / 更新此筆紀錄</button>
@@ -1690,7 +1812,13 @@
             'inc_cfg_wd_title': '2. 平日加班獎金級距 (X)',
             'inc_cfg_hol_title': '3. 假日加班獎金級距 (Y)',
             'inc_cfg_reset': '↺ 恢復預設規則',
-            'inc_cfg_reset_confirm': '確定要將激勵獎金的門檻與金額恢復為預設值嗎？'
+            'inc_cfg_reset_confirm': '確定要將激勵獎金的門檻與金額恢復為預設值嗎？',
+            'quick_add_toggle': '⚡ 啟用上方快速鍵',
+            'quick_add_name_label': '快速鍵名稱',
+            'quick_add_default': '新增加班紀錄',
+            'quick_add_done': '✓ 已新增紀錄',
+            'quick_add_preview_prefix': '即將送出：',
+            'quick_add_preview_empty': '尚未選擇申報內容'
         },
         'vi': {
             'sys_title': '💰 Tính Lương & Làm Thêm Giờ', 'status_tag': 'Tháng Độc Lập / Đồng Bộ', 'lang_btn': '🌐 中文版',
@@ -1749,7 +1877,13 @@
             'inc_cfg_wd_title': '2. Mức thưởng tăng ca ngày thường (X)',
             'inc_cfg_hol_title': '3. Mức thưởng tăng ca ngày nghỉ (Y)',
             'inc_cfg_reset': '↺ Khôi phục mặc định',
-            'inc_cfg_reset_confirm': 'Khôi phục tất cả quy tắc thưởng khuyến khích về mặc định?'
+            'inc_cfg_reset_confirm': 'Khôi phục tất cả quy tắc thưởng khuyến khích về mặc định?',
+            'quick_add_toggle': '⚡ Bật nút thao tác nhanh phía trên',
+            'quick_add_name_label': 'Tên nút nhanh',
+            'quick_add_default': 'Thêm nhanh tăng ca',
+            'quick_add_done': '✓ Đã thêm bản ghi',
+            'quick_add_preview_prefix': 'Sắp gửi: ',
+            'quick_add_preview_empty': 'Chưa chọn nội dung'
         }
     };
 
@@ -1775,7 +1909,8 @@
         });
         buildMonthDropdown();
         toggleRecordType();
-        onMonthChange(); 
+        onMonthChange();
+        syncQuickAddUI();
     }
 
     const abbrevMap = {
@@ -1929,6 +2064,8 @@
                     document.getElementById('rate_rst2').value = data.settings.rate_rst2 || 2.00;
                     document.getElementById('rate_rst3').value = data.settings.rate_rst3 || 2.67;
                     document.getElementById('rate_hol').value = data.settings.rate_hol || 2.0;
+                    document.getElementById('toggleQuickAdd').checked = !!data.settings.quickAddEnabled;
+                    document.getElementById('inputQuickAddName').value = data.settings.quickAddLabel || '';
                 }
                 if (data.records) {
                     records = data.records.map(r => {
@@ -1979,6 +2116,8 @@
             rate_wd1: document.getElementById('rate_wd1').value, rate_wd2: document.getElementById('rate_wd2').value,
             rate_rst1: document.getElementById('rate_rst1').value, rate_rst2: document.getElementById('rate_rst2').value,
             rate_rst3: document.getElementById('rate_rst3').value, rate_hol: document.getElementById('rate_hol').value,
+            quickAddEnabled: document.getElementById('toggleQuickAdd')?.checked || false,
+            quickAddLabel: document.getElementById('inputQuickAddName')?.value || ''
         };
         const data = {
             settings: settings,
@@ -2481,6 +2620,7 @@
             splitWrapper.style.display = 'none';
             grid.classList.remove('split-mode');
         }
+        updateQuickAddPreview();
     }
 
     function updateDefaultHours() {
@@ -2492,6 +2632,7 @@
 
         if (mainType === "加班") {
             if (isNightMode && subType === '颱風假' && splitWrapper.style.display === 'block') {
+                updateQuickAddPreview();
                 return; 
             }
             if (subType === "工作日") hoursInput.value = 2.5;
@@ -2500,6 +2641,7 @@
         } else {
             hoursInput.value = 8; 
         }
+        updateQuickAddPreview();
     }
 
     function toggleRecordType() {
@@ -2541,6 +2683,7 @@
             splitWrapper.style.display = 'none';
             grid.classList.remove('split-mode');
         }
+        updateQuickAddPreview();
     }
 
     function addRecord() {
@@ -2552,15 +2695,15 @@
         const splitWrapper = document.getElementById('splitHoursWrapper');
         const selectedMonth = document.getElementById('filterMonth').value;
         
-        if (!dateStr) { alert(t('alert_fill')); return; }
+        if (!dateStr) { alert(t('alert_fill')); return false; }
         
         if (mainType === '請假') {
-            if (inputHours <= 0) { alert(t('alert_fill')); return; }
-            if (subType === "事假" && (inputHours % 0.5 !== 0)) { alert(t('alert_unit_err')); return; }
+            if (inputHours <= 0) { alert(t('alert_fill')); return false; }
+            if (subType === "事假" && (inputHours % 0.5 !== 0)) { alert(t('alert_unit_err')); return false; }
             
             records.push({ id: Date.now(), date: dateStr, salaryMonth: selectedMonth, mainType: '請假', subType: subType, hours: inputHours });
         } else {
-            if (inputHours < 0) { alert(t('alert_fill')); return; }
+            if (inputHours < 0) { alert(t('alert_fill')); return false; }
             
             let nowId = Date.now();
             const dt = resolveDayType(dateStr, selectedMonth);
@@ -2578,7 +2721,7 @@
                     records.push({ id: nowId + 1, date: dateStr, salaryMonth: selectedMonth, mainType: '加班', subType: subType2, hours: splitHours });
                 }
                 if (inputHours === 0 && splitHours === 0) {
-                    alert(t('alert_fill')); return;
+                    alert(t('alert_fill')); return false;
                 }
             } else {
                 if (subType !== "颱風假") {
@@ -2591,13 +2734,84 @@
                 if (inputHours > 0) {
                     records.push({ id: nowId, date: dateStr, salaryMonth: selectedMonth, mainType: '加班', subType: subType, hours: inputHours });
                 } else {
-                    alert(t('alert_fill')); return;
+                    alert(t('alert_fill')); return false;
                 }
             }
         }
         
         saveMemory();
         updateUI();
+        return true;
+    }
+
+    /* ================= 快速新增加班紀錄模組 ================= */
+    function syncQuickAddUI() {
+        const toggleEl = document.getElementById('toggleQuickAdd');
+        const barEl = document.getElementById('quickAddOvertimeBar');
+        const nameRowEl = document.getElementById('quickNameRow');
+        const btnEl = document.getElementById('btnQuickAddOvertime');
+        const nameInput = document.getElementById('inputQuickAddName');
+        if (!toggleEl || !barEl || !btnEl) return;
+
+        const isEnabled = toggleEl.checked;
+        barEl.classList.toggle('hidden', !isEnabled);
+        if (nameRowEl) nameRowEl.classList.toggle('hidden', !isEnabled);
+
+        const customLabel = (nameInput?.value || '').trim();
+        btnEl.textContent = customLabel || t('quick_add_default');
+
+        updateQuickAddPreview();
+    }
+
+    function onQuickAddSettingChange() {
+        syncQuickAddUI();
+        saveMemory();
+    }
+
+    function updateQuickAddPreview() {
+        const previewEl = document.getElementById('quickAddPreview');
+        if (!previewEl) return;
+
+        const dateStr = document.getElementById('recordDate')?.value || '';
+        const mainType = document.querySelector('input[name="mainType"]:checked')?.value || '加班';
+        const subTypeVal = document.getElementById('recordSubType')?.value || '';
+        const hoursVal = parseFloat(document.getElementById('recordHours')?.value) || 0;
+        const splitWrapper = document.getElementById('splitHoursWrapper');
+        const splitHoursVal = parseFloat(document.getElementById('splitRecordHours')?.value) || 0;
+
+        if (!dateStr) {
+            previewEl.textContent = t('quick_add_preview_empty');
+            return;
+        }
+
+        const mainLabel = mainType === '加班' ? t('badge_ot') : t('badge_leave');
+        const subLabel = t(subtypeKeys[subTypeVal]) || subTypeVal;
+        const typeDisplay = subLabel ? `${mainLabel} (${subLabel})` : mainLabel;
+
+        let hoursDisplay = `${hoursVal} hr`;
+        if (mainType === '加班' && splitWrapper && splitWrapper.style.display !== 'none') {
+            hoursDisplay = `${hoursVal} + ${splitHoursVal} hr`;
+        }
+
+        previewEl.innerHTML = `${t('quick_add_preview_prefix')}<span class="preview-val">${dateStr}</span><span class="preview-sep">｜</span><span class="preview-val">${typeDisplay}</span><span class="preview-sep">｜</span><span class="preview-val">${hoursDisplay}</span>`;
+    }
+
+    function triggerQuickAdd() {
+        const ok = addRecord();
+        if (!ok) return;
+
+        const btnEl = document.getElementById('btnQuickAddOvertime');
+        if (!btnEl) return;
+
+        const customLabel = (document.getElementById('inputQuickAddName')?.value || '').trim();
+        const restoreLabel = customLabel || t('quick_add_default');
+
+        btnEl.classList.add('is-triggered');
+        btnEl.textContent = t('quick_add_done');
+        setTimeout(() => {
+            btnEl.classList.remove('is-triggered');
+            btnEl.textContent = restoreLabel;
+        }, 1000);
     }
 
     function deleteRecord(id) {
@@ -2956,8 +3170,8 @@
     }
 
     /* =====================================================================
-     - 獨立模組：加班激勵獎金引擎 (Config-Driven，不影響原本薪資計算)
-     - ===================================================================== */
+- 獨立模組：加班激勵獎金引擎 (Config-Driven，不影響原本薪資計算)
+- ===================================================================== */
     function applyIncentiveVisibility() {
         const sec = document.getElementById('incentiveBonusSection');
         if (sec) {
@@ -3185,8 +3399,8 @@
     }
 
     /* =====================================================================
-     - 獨立模組：個人頭像 (100x100 圖片/短影片 + 拖曳縮放 + IndexedDB 持久化)
-     - ===================================================================== */
+- 獨立模組：個人頭像 (100x100 圖片/短影片 + 拖曳縮放 + IndexedDB 持久化)
+- ===================================================================== */
     const ProfileAvatarModule = (() => {
         const DB_NAME = 'SalaryApp_UserProfileDB';
         const STORE_NAME = 'media';
