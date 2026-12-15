@@ -643,6 +643,12 @@
         
         .calendar-cell.edit-mode-on { cursor: pointer; border: 1.5px dashed var(--danger-color); }
         .calendar-cell.edit-mode-on:hover { background-color: #fff3e0; }
+        .calendar-cell:not(.cal-out-of-range) { cursor: pointer; }
+        .calendar-cell:not(.cal-out-of-range):not(.edit-mode-on):hover { background-color: var(--primary-light); }
+        .calendar-cell.cal-selected {
+            box-shadow: inset 0 0 0 2px var(--primary-color);
+            background-color: rgba(94, 72, 132, 0.08);
+        }
         
         /* 非計算週期透明度 */
         .next-cycle-cell > * { opacity: 0.3; }
@@ -1106,7 +1112,8 @@
             border: 1px solid var(--border-color);
             border-radius: 8px;
             padding: 12px 14px;
-            margin-bottom: 16px;
+            margin-top: 16px;
+            margin-bottom: 0;
         }
         .quick-toggle-label {
             display: flex;
@@ -1601,21 +1608,6 @@
             <div class="card" style="margin-bottom: 0;">
                 <h3 data-i18n="sec4_title">4. 每日加班 / 請假申報</h3>
 
-                <!-- 快速鍵啟用開關與自訂名稱設定 -->
-                <div class="quick-setting-box">
-                    <label for="toggleQuickAdd" class="quick-toggle-label">
-                        <span data-i18n="quick_add_toggle">⚡ 啟用上方快速鍵</span>
-                        <span class="switch-control">
-                            <input type="checkbox" id="toggleQuickAdd" onchange="onQuickAddSettingChange()">
-                            <span class="switch-slider"></span>
-                        </span>
-                    </label>
-                    <div id="quickNameRow" class="quick-name-row hidden">
-                        <label for="inputQuickAddName" data-i18n="quick_add_name_label">快速鍵名稱</label>
-                        <input type="text" id="inputQuickAddName" maxlength="20" data-i18n="quick_add_default" placeholder="新增加班紀錄" oninput="onQuickAddSettingChange()">
-                    </div>
-                </div>
-
                 <div class="form-group">
                     <div class="radio-group">
                         <label><input type="radio" name="mainType" value="加班" checked onchange="toggleRecordType()"> <span data-i18n="type_ot">➕ 加班</span></label>
@@ -1631,6 +1623,21 @@
                 </div>
 
                 <button class="btn-submit" onclick="addRecord()" data-i18n="btn_add_record">⬇️ 新增 / 更新此筆紀錄</button>
+
+                <!-- 快速鍵啟用開關與自訂名稱設定 -->
+                <div class="quick-setting-box">
+                    <label for="toggleQuickAdd" class="quick-toggle-label">
+                        <span data-i18n="quick_add_toggle">⚡ 啟用快速鍵</span>
+                        <span class="switch-control">
+                            <input type="checkbox" id="toggleQuickAdd" onchange="onQuickAddSettingChange()">
+                            <span class="switch-slider"></span>
+                        </span>
+                    </label>
+                    <div id="quickNameRow" class="quick-name-row hidden">
+                        <label for="inputQuickAddName" data-i18n="quick_add_name_label">快速鍵名稱</label>
+                        <input type="text" id="inputQuickAddName" maxlength="20" data-i18n="quick_add_default" placeholder="新增加班紀錄" oninput="onQuickAddSettingChange()">
+                    </div>
+                </div>
             </div>
         </div>
     </div>
@@ -1813,7 +1820,7 @@
             'inc_cfg_hol_title': '3. 假日加班獎金級距 (Y)',
             'inc_cfg_reset': '↺ 恢復預設規則',
             'inc_cfg_reset_confirm': '確定要將激勵獎金的門檻與金額恢復為預設值嗎？',
-            'quick_add_toggle': '⚡ 啟用上方快速鍵',
+            'quick_add_toggle': '⚡ 啟用快速鍵',
             'quick_add_name_label': '快速鍵名稱',
             'quick_add_default': '新增加班紀錄',
             'quick_add_done': '✓ 已新增紀錄',
@@ -1878,7 +1885,7 @@
             'inc_cfg_hol_title': '3. Mức thưởng tăng ca ngày nghỉ (Y)',
             'inc_cfg_reset': '↺ Khôi phục mặc định',
             'inc_cfg_reset_confirm': 'Khôi phục tất cả quy tắc thưởng khuyến khích về mặc định?',
-            'quick_add_toggle': '⚡ Bật nút thao tác nhanh phía trên',
+            'quick_add_toggle': '⚡ Bật nút thao tác nhanh',
             'quick_add_name_label': 'Tên nút nhanh',
             'quick_add_default': 'Thêm nhanh tăng ca',
             'quick_add_done': '✓ Đã thêm bản ghi',
@@ -2621,6 +2628,7 @@
             grid.classList.remove('split-mode');
         }
         updateQuickAddPreview();
+        highlightSelectedCalendarCell(dateStr);
     }
 
     function updateDefaultHours() {
@@ -2881,9 +2889,26 @@
         }
     }
 
+    function highlightSelectedCalendarCell(dateStr) {
+        document.querySelectorAll('#calendarView .calendar-cell.cal-selected')
+            .forEach(el => el.classList.remove('cal-selected'));
+        if (!dateStr) return;
+        const target = document.querySelector(`#calendarView .calendar-cell[data-date="${dateStr}"]`);
+        if (target) target.classList.add('cal-selected');
+    }
+
     function handleCellClick(dateStr) {
         const isEditMode = document.getElementById('calEditMode').checked;
-        if(!isEditMode) return;
+
+        // 關閉調休編輯模式：帶入日期至第 4 區塊，並同步更新預設時數與快速鍵預覽
+        if (!isEditMode) {
+            const dateInput = document.getElementById('recordDate');
+            if (dateInput) {
+                dateInput.value = dateStr;
+                onDateChange();
+            }
+            return;
+        }
         
         const selectedMonth = document.getElementById('filterMonth').value;
         const sMonth = selectedMonth; 
@@ -2931,6 +2956,7 @@
         });
 
         const isEditMode = document.getElementById('calEditMode') ? document.getElementById('calEditMode').checked : false;
+        const selectedDate = document.getElementById('recordDate')?.value;
 
         let html = `<div class="calendar-header">
             <div>${t('sun')}</div><div>${t('mon')}</div><div>${t('tue')}</div><div>${t('wed')}</div>
@@ -2980,10 +3006,9 @@
             let cellClass = 'calendar-cell';
             if (isEditMode) cellClass += ' edit-mode-on';
             if (isNextCycle) cellClass += ' next-cycle-cell';
+            if (dateStr === selectedDate) cellClass += ' cal-selected';
 
-            const clickHandler = isEditMode ? `onclick="handleCellClick('${dateStr}')"` : '';
-
-            html += `<div class="${cellClass}" ${clickHandler}>
+            html += `<div class="${cellClass}" data-date="${dateStr}" onclick="handleCellClick('${dateStr}')">
                 <div class="day-header-wrapper">
                     <div class="calendar-date">${displayDate}</div>
                     ${badgeHtml}
