@@ -646,8 +646,8 @@
         .calendar-cell:not(.cal-out-of-range) { cursor: pointer; }
         .calendar-cell:not(.cal-out-of-range):not(.edit-mode-on):hover { background-color: var(--primary-light); }
         .calendar-cell.cal-selected {
-            box-shadow: inset 0 0 0 2px var(--primary-color);
-            background-color: rgba(94, 72, 132, 0.08);
+            box-shadow: inset 0 0 0 2px #7358a0;
+            background-color: rgba(115, 88, 160, 0.08);
         }
         
         /* 非計算週期透明度 */
@@ -1067,9 +1067,10 @@
 
         .quick-add-btn {
             width: 100%;
-            padding: 14px 16px;
+            padding: 12px 16px;
             font-size: 17px;
             font-weight: bold;
+            line-height: 1.4;
             color: #fff;
             background-color: var(--primary-color);
             border: none;
@@ -1078,10 +1079,26 @@
             box-shadow: 0 4px 10px rgba(94, 72, 132, 0.28);
             transition: transform 0.1s ease, background-color 0.2s ease;
             font-family: inherit;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            height: auto;
         }
         .quick-add-btn:hover { background-color: var(--primary-hover); }
         .quick-add-btn:active { transform: scale(0.98); }
         .quick-add-btn.is-triggered { background-color: var(--success-color); }
+
+        .quick-add-btn-text {
+            display: -webkit-box;
+            -webkit-box-orient: vertical;
+            -webkit-line-clamp: 2;
+            overflow: hidden;
+            word-break: break-word;
+            overflow-wrap: anywhere;
+            line-height: 1.4;
+            width: 100%;
+        }
 
         .quick-add-preview {
             margin-top: 8px;
@@ -1106,7 +1123,43 @@
             color: #cbd5e1;
         }
 
-        /* 第 4 區塊內的快速鍵開關與自訂名稱設定 */
+        .quick-add-preview-row {
+            display: flex;
+            align-items: stretch;
+            gap: 8px;
+            margin-top: 8px;
+        }
+        .quick-add-preview-row .quick-add-preview {
+            margin-top: 0;
+            flex: 1;
+            min-width: 0;
+        }
+        .quick-del-btn {
+            flex-shrink: 0;
+            padding: 0 12px;
+            font-size: 13px;
+            font-weight: bold;
+            color: var(--danger-color);
+            background: #fff5f0;
+            border: 1px solid rgba(255, 127, 80, 0.5);
+            border-radius: 8px;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all 0.15s ease;
+            font-family: inherit;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .quick-del-btn:hover {
+            background: var(--danger-color);
+            color: #fff;
+        }
+        .quick-del-btn:active {
+            transform: scale(0.96);
+        }
+
+        /* 第 4 區塊內的快速鍵開關與自訂名稱設定（支援預設收折） */
         .quick-setting-box {
             background: #fff;
             border: 1px solid var(--border-color);
@@ -1115,7 +1168,7 @@
             margin-top: 16px;
             margin-bottom: 0;
         }
-        .quick-toggle-label {
+        .quick-toggle-header {
             display: flex;
             align-items: center;
             justify-content: space-between;
@@ -1125,7 +1178,13 @@
             font-weight: bold;
             color: var(--dashboard-bg);
             user-select: none;
-            margin: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .quick-toggle-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-shrink: 0;
         }
         .quick-name-row {
             display: flex;
@@ -1481,9 +1540,12 @@
     <!-- 快速新增加班紀錄區塊（預設隱藏，由第 4 區塊開關控制） -->
     <div id="quickAddOvertimeBar" class="quick-add-bar hidden">
         <button type="button" id="btnQuickAddOvertime" class="quick-add-btn" onclick="triggerQuickAdd()">
-            新增加班紀錄
+            <span id="quickAddBtnText" class="quick-add-btn-text">新增加班紀錄</span>
         </button>
-        <div id="quickAddPreview" class="quick-add-preview"></div>
+        <div class="quick-add-preview-row">
+            <div id="quickAddPreview" class="quick-add-preview"></div>
+            <button type="button" id="btnQuickDelOvertime" class="quick-del-btn hidden" onclick="deleteQuickSelectedOvertime()" data-i18n="del">刪除</button>
+        </div>
     </div>
 
     <!-- 獨立出來的：全月圖 (月曆) -->
@@ -1624,18 +1686,23 @@
 
                 <button class="btn-submit" onclick="addRecord()" data-i18n="btn_add_record">⬇️ 新增 / 更新此筆紀錄</button>
 
-                <!-- 快速鍵啟用開關與自訂名稱設定 -->
+                <!-- 快速鍵啟用開關與自訂名稱設定（預設收折名稱欄位） -->
                 <div class="quick-setting-box">
-                    <label for="toggleQuickAdd" class="quick-toggle-label">
+                    <div class="quick-toggle-header" onclick="toggleSection('quickNameCollapse', 'quick-name-icon')">
                         <span data-i18n="quick_add_toggle">⚡ 啟用快速鍵</span>
-                        <span class="switch-control">
-                            <input type="checkbox" id="toggleQuickAdd" onchange="onQuickAddSettingChange()">
-                            <span class="switch-slider"></span>
-                        </span>
-                    </label>
-                    <div id="quickNameRow" class="quick-name-row hidden">
-                        <label for="inputQuickAddName" data-i18n="quick_add_name_label">快速鍵名稱</label>
-                        <input type="text" id="inputQuickAddName" maxlength="20" data-i18n="quick_add_default" placeholder="新增加班紀錄" oninput="onQuickAddSettingChange()">
+                        <div class="quick-toggle-actions">
+                            <label class="switch-control" onclick="event.stopPropagation()">
+                                <input type="checkbox" id="toggleQuickAdd" onchange="onQuickAddSettingChange()">
+                                <span class="switch-slider"></span>
+                            </label>
+                            <span id="quick-name-icon" class="toggle-icon" style="transform: rotate(-90deg);">▼</span>
+                        </div>
+                    </div>
+                    <div id="quickNameCollapse" style="display: none;">
+                        <div class="quick-name-row">
+                            <label for="inputQuickAddName" data-i18n="quick_add_name_label">快速鍵名稱</label>
+                            <input type="text" id="inputQuickAddName" maxlength="40" data-i18n="quick_add_default" placeholder="新增加班紀錄" oninput="onQuickAddSettingChange()">
+                        </div>
                     </div>
                 </div>
             </div>
@@ -1824,6 +1891,7 @@
             'quick_add_name_label': '快速鍵名稱',
             'quick_add_default': '新增加班紀錄',
             'quick_add_done': '✓ 已新增紀錄',
+            'quick_add_updated': '✓ 已更新紀錄',
             'quick_add_preview_prefix': '即將送出：',
             'quick_add_preview_empty': '尚未選擇申報內容'
         },
@@ -1889,6 +1957,7 @@
             'quick_add_name_label': 'Tên nút nhanh',
             'quick_add_default': 'Thêm nhanh tăng ca',
             'quick_add_done': '✓ Đã thêm bản ghi',
+            'quick_add_updated': '✓ Đã cập nhật bản ghi',
             'quick_add_preview_prefix': 'Sắp gửi: ',
             'quick_add_preview_empty': 'Chưa chọn nội dung'
         }
@@ -2694,6 +2763,38 @@
         updateQuickAddPreview();
     }
 
+    function normalizeOtSubType(subType) {
+        if (subType === '平日' || subType === '工作日') return '工作日';
+        if (subType === '休息日' || subType === '休假日') return '休假日';
+        return subType;
+    }
+
+    function upsertOvertimeRecord(dateStr, salaryMonth, subType, hours, fallbackId) {
+        const targetKey = normalizeOtSubType(subType);
+        const existingIndex = records.findIndex(r =>
+            r.date === dateStr &&
+            r.mainType === '加班' &&
+            normalizeOtSubType(r.subType) === targetKey
+        );
+
+        if (existingIndex !== -1) {
+            records[existingIndex].hours = hours;
+            records[existingIndex].subType = subType;
+            records[existingIndex].salaryMonth = salaryMonth;
+            return 'updated';
+        }
+
+        records.push({
+            id: fallbackId,
+            date: dateStr,
+            salaryMonth: salaryMonth,
+            mainType: '加班',
+            subType: subType,
+            hours: hours
+        });
+        return 'added';
+    }
+
     function addRecord() {
         const dateStr = document.getElementById('recordDate').value;
         const mainType = document.querySelector('input[name="mainType"]:checked').value;
@@ -2704,6 +2805,8 @@
         const selectedMonth = document.getElementById('filterMonth').value;
         
         if (!dateStr) { alert(t('alert_fill')); return false; }
+
+        let actionResult = 'added';
         
         if (mainType === '請假') {
             if (inputHours <= 0) { alert(t('alert_fill')); return false; }
@@ -2718,19 +2821,21 @@
 
             if (isNightMode && dt === 'typhoon' && splitWrapper.style.display !== 'none') {
                 const splitHours = parseFloat(document.getElementById('splitRecordHours').value) || 0;
-                
+                if (inputHours === 0 && splitHours === 0) {
+                    alert(t('alert_fill')); return false;
+                }
+
+                const results = [];
                 if (inputHours > 0) {
-                    records.push({ id: nowId, date: dateStr, salaryMonth: selectedMonth, mainType: '加班', subType: '颱風假', hours: inputHours });
+                    results.push(upsertOvertimeRecord(dateStr, selectedMonth, '颱風假', inputHours, nowId));
                 }
                 if (splitHours > 0) {
                     let d2 = getNextDate(dateStr);
                     let dt2 = resolveDayType(d2, selectedMonth);
                     let subType2 = mapDtToName(dt2);
-                    records.push({ id: nowId + 1, date: dateStr, salaryMonth: selectedMonth, mainType: '加班', subType: subType2, hours: splitHours });
+                    results.push(upsertOvertimeRecord(dateStr, selectedMonth, subType2, splitHours, nowId + 1));
                 }
-                if (inputHours === 0 && splitHours === 0) {
-                    alert(t('alert_fill')); return false;
-                }
+                actionResult = results.includes('updated') ? 'updated' : 'added';
             } else {
                 if (subType !== "颱風假") {
                     if (dt === 'restday') subType = '休假日';
@@ -2740,7 +2845,7 @@
                 }
                 
                 if (inputHours > 0) {
-                    records.push({ id: nowId, date: dateStr, salaryMonth: selectedMonth, mainType: '加班', subType: subType, hours: inputHours });
+                    actionResult = upsertOvertimeRecord(dateStr, selectedMonth, subType, inputHours, nowId);
                 } else {
                     alert(t('alert_fill')); return false;
                 }
@@ -2749,24 +2854,22 @@
         
         saveMemory();
         updateUI();
-        return true;
+        return actionResult;
     }
 
     /* ================= 快速新增加班紀錄模組 ================= */
     function syncQuickAddUI() {
         const toggleEl = document.getElementById('toggleQuickAdd');
         const barEl = document.getElementById('quickAddOvertimeBar');
-        const nameRowEl = document.getElementById('quickNameRow');
-        const btnEl = document.getElementById('btnQuickAddOvertime');
+        const textEl = document.getElementById('quickAddBtnText');
         const nameInput = document.getElementById('inputQuickAddName');
-        if (!toggleEl || !barEl || !btnEl) return;
+        if (!toggleEl || !barEl || !textEl) return;
 
         const isEnabled = toggleEl.checked;
         barEl.classList.toggle('hidden', !isEnabled);
-        if (nameRowEl) nameRowEl.classList.toggle('hidden', !isEnabled);
 
         const customLabel = (nameInput?.value || '').trim();
-        btnEl.textContent = customLabel || t('quick_add_default');
+        textEl.textContent = customLabel || t('quick_add_default');
 
         updateQuickAddPreview();
     }
@@ -2778,6 +2881,7 @@
 
     function updateQuickAddPreview() {
         const previewEl = document.getElementById('quickAddPreview');
+        const delBtn = document.getElementById('btnQuickDelOvertime');
         if (!previewEl) return;
 
         const dateStr = document.getElementById('recordDate')?.value || '';
@@ -2786,6 +2890,10 @@
         const hoursVal = parseFloat(document.getElementById('recordHours')?.value) || 0;
         const splitWrapper = document.getElementById('splitHoursWrapper');
         const splitHoursVal = parseFloat(document.getElementById('splitRecordHours')?.value) || 0;
+
+        // 檢查選中日期是否已有加班紀錄，有才顯示刪除按鈕
+        const hasOtOnDate = Boolean(dateStr && records.some(r => r.date === dateStr && r.mainType === '加班'));
+        if (delBtn) delBtn.classList.toggle('hidden', !hasOtOnDate);
 
         if (!dateStr) {
             previewEl.textContent = t('quick_add_preview_empty');
@@ -2804,21 +2912,31 @@
         previewEl.innerHTML = `${t('quick_add_preview_prefix')}<span class="preview-val">${dateStr}</span><span class="preview-sep">｜</span><span class="preview-val">${typeDisplay}</span><span class="preview-sep">｜</span><span class="preview-val">${hoursDisplay}</span>`;
     }
 
+    function deleteQuickSelectedOvertime() {
+        const dateStr = document.getElementById('recordDate')?.value;
+        if (!dateStr) return;
+
+        records = records.filter(r => !(r.date === dateStr && r.mainType === '加班'));
+        saveMemory();
+        updateUI();
+    }
+
     function triggerQuickAdd() {
-        const ok = addRecord();
-        if (!ok) return;
+        const result = addRecord();
+        if (!result) return;
 
         const btnEl = document.getElementById('btnQuickAddOvertime');
-        if (!btnEl) return;
+        const textEl = document.getElementById('quickAddBtnText');
+        if (!btnEl || !textEl) return;
 
         const customLabel = (document.getElementById('inputQuickAddName')?.value || '').trim();
         const restoreLabel = customLabel || t('quick_add_default');
 
         btnEl.classList.add('is-triggered');
-        btnEl.textContent = t('quick_add_done');
+        textEl.textContent = result === 'updated' ? t('quick_add_updated') : t('quick_add_done');
         setTimeout(() => {
             btnEl.classList.remove('is-triggered');
-            btnEl.textContent = restoreLabel;
+            textEl.textContent = restoreLabel;
         }, 1000);
     }
 
@@ -3188,6 +3306,7 @@
 
             renderTrendChart(selectedMonth);
             renderIncentiveBonusSection(selectedMonth);
+            updateQuickAddPreview();
 
         } catch(e) {
             console.error("UI Update Failed:", e);
