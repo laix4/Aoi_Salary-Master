@@ -1216,6 +1216,69 @@
             box-shadow: 0 0 0 3px var(--primary-light);
         }
 
+        .quick-sound-row {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px dashed var(--border-color);
+        }
+        .quick-sound-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .quick-sound-top label {
+            font-size: 14px;
+            font-weight: bold;
+            color: #555;
+            margin: 0;
+        }
+        .quick-sound-status {
+            font-size: 12px;
+            color: var(--text-muted);
+            background: var(--secondary-color);
+            padding: 3px 8px;
+            border-radius: 6px;
+            max-width: 180px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .quick-sound-actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .quick-sound-btn {
+            flex: 1;
+            min-width: 78px;
+            padding: 7px 10px;
+            font-size: 13px;
+            font-weight: bold;
+            border-radius: 6px;
+            border: 1px solid var(--primary-color);
+            background: #fff;
+            color: var(--primary-color);
+            cursor: pointer;
+            transition: all 0.15s ease;
+            font-family: inherit;
+        }
+        .quick-sound-btn:hover {
+            background: var(--primary-light);
+        }
+        .quick-sound-btn.danger {
+            border-color: var(--danger-color);
+            color: var(--danger-color);
+            flex: 0 0 auto;
+        }
+        .quick-sound-btn.danger:hover {
+            background: #fff0ea;
+        }
+
         @media (max-width: 1024px) {
             .main-layout { grid-template-columns: 1fr; }
             .filter-layout { grid-template-columns: 1fr; gap: 15px; }
@@ -1686,7 +1749,7 @@
 
                 <button class="btn-submit" onclick="addRecord()" data-i18n="btn_add_record">⬇️ 新增 / 更新此筆紀錄</button>
 
-                <!-- 快速鍵啟用開關與自訂名稱設定（預設收折名稱欄位） -->
+                <!-- 快速鍵啟用開關與自訂名稱／音效設定（預設收折） -->
                 <div class="quick-setting-box">
                     <div class="quick-toggle-header" onclick="toggleSection('quickNameCollapse', 'quick-name-icon')">
                         <span data-i18n="quick_add_toggle">⚡ 啟用快速鍵</span>
@@ -1702,6 +1765,20 @@
                         <div class="quick-name-row">
                             <label for="inputQuickAddName" data-i18n="quick_add_name_label">快速鍵名稱</label>
                             <input type="text" id="inputQuickAddName" maxlength="40" data-i18n="quick_add_default" placeholder="新增加班紀錄" oninput="onQuickAddSettingChange()">
+                        </div>
+
+                        <!-- 快速鍵音效設定（支援內建收銀機音效與上傳自訂音檔） -->
+                        <div class="quick-sound-row">
+                            <div class="quick-sound-top">
+                                <label data-i18n="quick_sound_label">快速鍵音效</label>
+                                <span id="quickSoundStatus" class="quick-sound-status">內建收銀機音效</span>
+                            </div>
+                            <div class="quick-sound-actions">
+                                <button type="button" class="quick-sound-btn" onclick="QuickSoundModule.play()" data-i18n="quick_sound_test">🔊 試聽</button>
+                                <button type="button" class="quick-sound-btn" onclick="document.getElementById('quickSoundInput').click()" data-i18n="quick_sound_upload">🎵 上傳音檔</button>
+                                <button type="button" id="btnResetQuickSound" class="quick-sound-btn danger hidden" onclick="QuickSoundModule.reset()" data-i18n="quick_sound_reset">↺ 預設</button>
+                                <input type="file" id="quickSoundInput" accept="audio/*" hidden>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -1893,7 +1970,13 @@
             'quick_add_done': '✓ 已新增紀錄',
             'quick_add_updated': '✓ 已更新紀錄',
             'quick_add_preview_prefix': '即將送出：',
-            'quick_add_preview_empty': '尚未選擇申報內容'
+            'quick_add_preview_empty': '尚未選擇申報內容',
+            'quick_sound_label': '快速鍵音效',
+            'quick_sound_default': '內建收銀機音效',
+            'quick_sound_test': '🔊 試聽',
+            'quick_sound_upload': '🎵 上傳音檔',
+            'quick_sound_reset': '↺ 預設',
+            'quick_sound_size_err': '音檔請小於 5MB！'
         },
         'vi': {
             'sys_title': '💰 Tính Lương & Làm Thêm Giờ', 'status_tag': 'Tháng Độc Lập / Đồng Bộ', 'lang_btn': '🌐 中文版',
@@ -1959,7 +2042,13 @@
             'quick_add_done': '✓ Đã thêm bản ghi',
             'quick_add_updated': '✓ Đã cập nhật bản ghi',
             'quick_add_preview_prefix': 'Sắp gửi: ',
-            'quick_add_preview_empty': 'Chưa chọn nội dung'
+            'quick_add_preview_empty': 'Chưa chọn nội dung',
+            'quick_sound_label': 'Âm thanh nút nhanh',
+            'quick_sound_default': 'Mặc định (Máy tính tiền)',
+            'quick_sound_test': '🔊 Nghe thử',
+            'quick_sound_upload': '🎵 Tải âm thanh',
+            'quick_sound_reset': '↺ Mặc định',
+            'quick_sound_size_err': 'Vui lòng chọn tệp âm thanh nhỏ hơn 5MB!'
         }
     };
 
@@ -1987,6 +2076,7 @@
         toggleRecordType();
         onMonthChange();
         syncQuickAddUI();
+        if (typeof QuickSoundModule !== 'undefined') QuickSoundModule.refreshStatus();
     }
 
     const abbrevMap = {
@@ -2211,6 +2301,7 @@
             localStorage.removeItem(STORAGE_KEY);
             localStorage.removeItem('profile_user_name');
             try { await ProfileAvatarModule.clearAll(); } catch (e) {}
+            try { await QuickSoundModule.clearAll(); } catch (e) {}
             location.reload();
         }
     }
@@ -2924,6 +3015,8 @@
     function triggerQuickAdd() {
         const result = addRecord();
         if (!result) return;
+
+        QuickSoundModule.play();
 
         const btnEl = document.getElementById('btnQuickAddOvertime');
         const textEl = document.getElementById('quickAddBtnText');
@@ -3817,6 +3910,185 @@
         });
 
         return { clearAll: deleteProfileMedia };
+    })();
+
+    /* =====================================================================
+- 獨立模組：加班快速鍵音效 (內建 Web Audio 收銀機音效 + 自訂音檔 IndexedDB 持久化)
+- ===================================================================== */
+    const QuickSoundModule = (() => {
+        const DB_NAME = 'SalaryApp_QuickSoundDB';
+        const STORE_NAME = 'audio';
+        const MAX_SIZE_MB = 5;
+
+        let audioCtx = null;
+        let customAudio = null;
+        let customUrl = null;
+        let customName = '';
+
+        function openDB() {
+            return new Promise((resolve, reject) => {
+                const req = indexedDB.open(DB_NAME, 1);
+                req.onupgradeneeded = (e) => e.target.result.createObjectStore(STORE_NAME);
+                req.onsuccess = (e) => resolve(e.target.result);
+                req.onerror = (e) => reject(e.target.error);
+            });
+        }
+
+        async function saveSound(record) {
+            const db = await openDB();
+            return new Promise((resolve, reject) => {
+                const tx = db.transaction(STORE_NAME, 'readwrite');
+                tx.objectStore(STORE_NAME).put(record, 'quickAdd');
+                tx.oncomplete = resolve;
+                tx.onerror = reject;
+            });
+        }
+
+        async function loadSound() {
+            const db = await openDB();
+            return new Promise((resolve) => {
+                const tx = db.transaction(STORE_NAME, 'readonly');
+                const req = tx.objectStore(STORE_NAME).get('quickAdd');
+                req.onsuccess = () => resolve(req.result || null);
+                req.onerror = () => resolve(null);
+            });
+        }
+
+        async function deleteSound() {
+            const db = await openDB();
+            return new Promise((resolve, reject) => {
+                const tx = db.transaction(STORE_NAME, 'readwrite');
+                tx.objectStore(STORE_NAME).delete('quickAdd');
+                tx.oncomplete = resolve;
+                tx.onerror = reject;
+            });
+        }
+
+        function refreshStatus() {
+            const statusEl = document.getElementById('quickSoundStatus');
+            const resetBtn = document.getElementById('btnResetQuickSound');
+            if (statusEl) {
+                statusEl.textContent = customName || t('quick_sound_default');
+            }
+            if (resetBtn) {
+                resetBtn.classList.toggle('hidden', !customAudio);
+            }
+        }
+
+        function bindCustomAudio(record) {
+            if (customUrl) URL.revokeObjectURL(customUrl);
+            if (!record || !record.blob) {
+                customUrl = null;
+                customAudio = null;
+                customName = '';
+                refreshStatus();
+                return;
+            }
+            customUrl = URL.createObjectURL(record.blob);
+            customAudio = new Audio(customUrl);
+            customAudio.preload = 'auto';
+            customName = record.name || '自訂音效';
+            refreshStatus();
+        }
+
+        // 內建合成：收銀機「喀鏘！」入帳音效（無需外部檔案）
+        function playDefaultChaChing() {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (!AudioCtx) return;
+            if (!audioCtx) audioCtx = new AudioCtx();
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+
+            const now = audioCtx.currentTime;
+
+            // 1. 機械按鍵/抽屜滑動聲 ("Ka-")
+            const noiseLen = Math.floor(audioCtx.sampleRate * 0.055);
+            const noiseBuf = audioCtx.createBuffer(1, noiseLen, audioCtx.sampleRate);
+            const data = noiseBuf.getChannelData(0);
+            for (let i = 0; i < noiseLen; i++) {
+                data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (noiseLen * 0.35));
+            }
+            const noiseSrc = audioCtx.createBufferSource();
+            noiseSrc.buffer = noiseBuf;
+            const filter = audioCtx.createBiquadFilter();
+            filter.type = 'bandpass';
+            filter.frequency.setValueAtTime(1600, now);
+            const noiseGain = audioCtx.createGain();
+            noiseGain.gain.setValueAtTime(0.35, now);
+            noiseGain.gain.exponentialRampToValueAtTime(0.001, now + 0.055);
+            noiseSrc.connect(filter).connect(noiseGain).connect(audioCtx.destination);
+            noiseSrc.start(now);
+
+            // 2. 清脆金屬鈴聲 ("Ching!")
+            const bellStart = now + 0.075;
+            const partials = [
+                { freq: 2093, gain: 0.22, dur: 0.85 },
+                { freq: 2637, gain: 0.14, dur: 0.70 },
+                { freq: 3136, gain: 0.12, dur: 0.65 },
+                { freq: 4186, gain: 0.10, dur: 0.55 },
+                { freq: 5420, gain: 0.06, dur: 0.40 }
+            ];
+            partials.forEach(p => {
+                const osc = audioCtx.createOscillator();
+                const g = audioCtx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(p.freq, bellStart);
+                g.gain.setValueAtTime(0.001, bellStart);
+                g.gain.linearRampToValueAtTime(p.gain, bellStart + 0.008);
+                g.gain.exponentialRampToValueAtTime(0.0008, bellStart + p.dur);
+                osc.connect(g).connect(audioCtx.destination);
+                osc.start(bellStart);
+                osc.stop(bellStart + p.dur + 0.02);
+            });
+        }
+
+        function play() {
+            if (customAudio) {
+                try {
+                    customAudio.currentTime = 0;
+                    const playPromise = customAudio.play();
+                    if (playPromise && typeof playPromise.catch === 'function') {
+                        playPromise.catch(() => playDefaultChaChing());
+                    }
+                    return;
+                } catch (e) {}
+            }
+            playDefaultChaChing();
+        }
+
+        async function reset() {
+            await deleteSound();
+            bindCustomAudio(null);
+            playDefaultChaChing();
+        }
+
+        window.addEventListener('DOMContentLoaded', async () => {
+            const fileInput = document.getElementById('quickSoundInput');
+            if (fileInput) {
+                fileInput.addEventListener('change', async (e) => {
+                    const file = e.target.files[0];
+                    fileInput.value = '';
+                    if (!file) return;
+                    if (file.size > MAX_SIZE_MB * 1024 * 1024) {
+                        alert(t('quick_sound_size_err'));
+                        return;
+                    }
+                    const record = { blob: file, name: file.name };
+                    await saveSound(record);
+                    bindCustomAudio(record);
+                    play();
+                });
+            }
+
+            try {
+                const saved = await loadSound();
+                if (saved) bindCustomAudio(saved);
+                else refreshStatus();
+            } catch (e) {
+                refreshStatus();
+            }
+        });
+
+        return { play, reset, refreshStatus, clearAll: deleteSound };
     })();
 </script>
 
