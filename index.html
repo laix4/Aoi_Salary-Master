@@ -1767,7 +1767,7 @@
                             <input type="text" id="inputQuickAddName" maxlength="40" data-i18n="quick_add_default" placeholder="新增加班紀錄" oninput="onQuickAddSettingChange()">
                         </div>
 
-                        <!-- 快速鍵音效設定（支援內建收銀機音效與上傳自訂音檔） -->
+                        <!-- 快速鍵音效設定（支援內建收銀機音效與上傳自訂 MP3 等音檔） -->
                         <div class="quick-sound-row">
                             <div class="quick-sound-top">
                                 <label data-i18n="quick_sound_label">快速鍵音效</label>
@@ -1777,7 +1777,7 @@
                                 <button type="button" class="quick-sound-btn" onclick="QuickSoundModule.play()" data-i18n="quick_sound_test">🔊 試聽</button>
                                 <button type="button" class="quick-sound-btn" onclick="document.getElementById('quickSoundInput').click()" data-i18n="quick_sound_upload">🎵 上傳音檔</button>
                                 <button type="button" id="btnResetQuickSound" class="quick-sound-btn danger hidden" onclick="QuickSoundModule.reset()" data-i18n="quick_sound_reset">↺ 預設</button>
-                                <input type="file" id="quickSoundInput" accept="audio/*" hidden>
+                                <input type="file" id="quickSoundInput" accept=".mp3,.wav,.m4a,.ogg,.aac,audio/mpeg,audio/mp3,audio/x-mpeg,audio/wav,audio/mp4,audio/*" hidden>
                             </div>
                         </div>
                     </div>
@@ -3913,20 +3913,31 @@
     })();
 
     /* =====================================================================
-- 獨立模組：加班快速鍵音效 (內建 Web Audio 收銀機音效 + 自訂音檔 IndexedDB 持久化)
+- 獨立模組：加班快速鍵音效 (內建收銀機音效 + 自訂 MP3 雙層持久化 + Web Audio 播放)
 - ===================================================================== */
     const QuickSoundModule = (() => {
         const DB_NAME = 'SalaryApp_QuickSoundDB';
         const STORE_NAME = 'audio';
+        const FALLBACK_KEY = 'salaryApp_QuickSound_Fallback';
         const MAX_SIZE_MB = 5;
 
         let audioCtx = null;
-        let customAudio = null;
-        let customUrl = null;
+        let customDataUrl = '';
+        let customAudioEl = null;
+        let customBuffer = null;
         let customName = '';
+
+        function getAudioCtx() {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (!AudioCtx) return null;
+            if (!audioCtx) audioCtx = new AudioCtx();
+            if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+            return audioCtx;
+        }
 
         function openDB() {
             return new Promise((resolve, reject) => {
+                if (!window.indexedDB) return reject(new Error('No IndexedDB'));
                 const req = indexedDB.open(DB_NAME, 1);
                 req.onupgradeneeded = (e) => e.target.result.createObjectStore(STORE_NAME);
                 req.onsuccess = (e) => resolve(e.target.result);
@@ -3935,33 +3946,71 @@
         }
 
         async function saveSound(record) {
-            const db = await openDB();
-            return new Promise((resolve, reject) => {
-                const tx = db.transaction(STORE_NAME, 'readwrite');
-                tx.objectStore(STORE_NAME).put(record, 'quickAdd');
-                tx.oncomplete = resolve;
-                tx.onerror = reject;
-            });
+            // 1. 優先存入 IndexedDB（純字串相容性最高）
+            try {
+                const db = await openDB();
+                await new Promise((resolve, reject) => {
+                    const tx = db.transaction(STORE_NAME, 'readwrite');
+                    tx.objectStore(STORE_NAME).put(record, 'quickAdd');
+                    tx.oncomplete = resolve;
+                    tx.onerror = reject;
+                });
+            } catch (e) {
+                console.warn('IndexedDB save fallback:', e);
+            }
+
+            // 2. 同步備份至 localStorage（檔案小於 ~2MB 時，防止本機開啟 HTML 無法使用 IndexedDB）
+            try {
+                if (record.dataUrl && record.dataUrl.length < 2500000) {
+                    localStorage.setItem(FALLBACK_KEY, JSON.stringify(record));
+                } else {
+                    localStorage.removeItem(FALLBACK_KEY);
+                }
+            } catch (e) {}
         }
 
         async function loadSound() {
-            const db = await openDB();
-            return new Promise((resolve) => {
-                const tx = db.transaction(STORE_NAME, 'readonly');
-                const req = tx.objectStore(STORE_NAME).get('quickAdd');
-                req.onsuccess = () => resolve(req.result || null);
-                req.onerror = () => resolve(null);
-            });
+            try {
+                const db = await openDB();
+                const res = await new Promise((resolve) => {
+                    const tx = db.transaction(STORE_NAME, 'readonly');
+                    const req = tx.objectStore(STORE_NAME).get('quickAdd');
+                    req.onsuccess = () => resolve(req.result || null);
+                    req.onerror = () => resolve(null);
+                });
+                if (res && res.dataUrl) return res;
+            } catch (e) {}
+
+            try {
+                const fallback = localStorage.getItem(FALLBACK_KEY);
+                if (fallback) {
+                    const parsed = JSON.parse(fallback);
+                    if (parsed && parsed.dataUrl) return parsed;
+                }
+            } catch (e) {}
+            return null;
         }
 
         async function deleteSound() {
-            const db = await openDB();
-            return new Promise((resolve, reject) => {
-                const tx = db.transaction(STORE_NAME, 'readwrite');
-                tx.objectStore(STORE_NAME).delete('quickAdd');
-                tx.oncomplete = resolve;
-                tx.onerror = reject;
-            });
+            localStorage.removeItem(FALLBACK_KEY);
+            try {
+                const db = await openDB();
+                await new Promise((resolve, reject) => {
+                    const tx = db.transaction(STORE_NAME, 'readwrite');
+                    tx.objectStore(STORE_NAME).delete('quickAdd');
+                    tx.oncomplete = resolve;
+                    tx.onerror = reject;
+                });
+            } catch (e) {}
+        }
+
+        function dataUrlToArrayBuffer(dataUrl) {
+            const base64 = dataUrl.split(',')[1];
+            const binary = atob(base64);
+            const len = binary.length;
+            const bytes = new Uint8Array(len);
+            for (let i = 0; i < len; i++) bytes[i] = binary.charCodeAt(i);
+            return bytes.buffer;
         }
 
         function refreshStatus() {
@@ -3971,54 +4020,64 @@
                 statusEl.textContent = customName || t('quick_sound_default');
             }
             if (resetBtn) {
-                resetBtn.classList.toggle('hidden', !customAudio);
+                resetBtn.classList.toggle('hidden', !customDataUrl);
             }
         }
 
-        function bindCustomAudio(record) {
-            if (customUrl) URL.revokeObjectURL(customUrl);
-            if (!record || !record.blob) {
-                customUrl = null;
-                customAudio = null;
+        async function bindCustomAudio(record) {
+            if (!record || !record.dataUrl) {
+                customDataUrl = '';
+                customAudioEl = null;
+                customBuffer = null;
                 customName = '';
                 refreshStatus();
                 return;
             }
-            customUrl = URL.createObjectURL(record.blob);
-            customAudio = new Audio(customUrl);
-            customAudio.preload = 'auto';
+
+            customDataUrl = record.dataUrl;
             customName = record.name || '自訂音效';
+            customBuffer = null;
+
+            // 建立 HTMLAudioElement 備援
+            customAudioEl = new Audio(customDataUrl);
+            customAudioEl.preload = 'auto';
             refreshStatus();
+
+            // 預先解碼成 Web Audio Buffer（手機點擊播放零延遲）
+            try {
+                const ctx = getAudioCtx();
+                if (ctx) {
+                    const arrBuf = dataUrlToArrayBuffer(customDataUrl);
+                    customBuffer = await ctx.decodeAudioData(arrBuf);
+                }
+            } catch (e) {
+                customBuffer = null;
+            }
         }
 
-        // 內建合成：收銀機「喀鏘！」入帳音效（無需外部檔案）
+        // 內建合成：收銀機「喀鏘！」入帳音效
         function playDefaultChaChing() {
-            const AudioCtx = window.AudioContext || window.webkitAudioContext;
-            if (!AudioCtx) return;
-            if (!audioCtx) audioCtx = new AudioCtx();
-            if (audioCtx.state === 'suspended') audioCtx.resume();
+            const ctx = getAudioCtx();
+            if (!ctx) return;
+            const now = ctx.currentTime;
 
-            const now = audioCtx.currentTime;
-
-            // 1. 機械按鍵/抽屜滑動聲 ("Ka-")
-            const noiseLen = Math.floor(audioCtx.sampleRate * 0.055);
-            const noiseBuf = audioCtx.createBuffer(1, noiseLen, audioCtx.sampleRate);
+            const noiseLen = Math.floor(ctx.sampleRate * 0.055);
+            const noiseBuf = ctx.createBuffer(1, noiseLen, ctx.sampleRate);
             const data = noiseBuf.getChannelData(0);
             for (let i = 0; i < noiseLen; i++) {
                 data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (noiseLen * 0.35));
             }
-            const noiseSrc = audioCtx.createBufferSource();
+            const noiseSrc = ctx.createBufferSource();
             noiseSrc.buffer = noiseBuf;
-            const filter = audioCtx.createBiquadFilter();
+            const filter = ctx.createBiquadFilter();
             filter.type = 'bandpass';
             filter.frequency.setValueAtTime(1600, now);
-            const noiseGain = audioCtx.createGain();
+            const noiseGain = ctx.createGain();
             noiseGain.gain.setValueAtTime(0.35, now);
             noiseGain.gain.exponentialRampToValueAtTime(0.001, now + 0.055);
-            noiseSrc.connect(filter).connect(noiseGain).connect(audioCtx.destination);
+            noiseSrc.connect(filter).connect(noiseGain).connect(ctx.destination);
             noiseSrc.start(now);
 
-            // 2. 清脆金屬鈴聲 ("Ching!")
             const bellStart = now + 0.075;
             const partials = [
                 { freq: 2093, gain: 0.22, dur: 0.85 },
@@ -4028,37 +4087,57 @@
                 { freq: 5420, gain: 0.06, dur: 0.40 }
             ];
             partials.forEach(p => {
-                const osc = audioCtx.createOscillator();
-                const g = audioCtx.createGain();
+                const osc = ctx.createOscillator();
+                const g = ctx.createGain();
                 osc.type = 'sine';
                 osc.frequency.setValueAtTime(p.freq, bellStart);
                 g.gain.setValueAtTime(0.001, bellStart);
                 g.gain.linearRampToValueAtTime(p.gain, bellStart + 0.008);
                 g.gain.exponentialRampToValueAtTime(0.0008, bellStart + p.dur);
-                osc.connect(g).connect(audioCtx.destination);
+                osc.connect(g).connect(ctx.destination);
                 osc.start(bellStart);
                 osc.stop(bellStart + p.dur + 0.02);
             });
         }
 
         function play() {
-            if (customAudio) {
-                try {
-                    customAudio.currentTime = 0;
-                    const playPromise = customAudio.play();
-                    if (playPromise && typeof playPromise.catch === 'function') {
-                        playPromise.catch(() => playDefaultChaChing());
-                    }
-                    return;
-                } catch (e) {}
+            // 若已上傳自訂音檔，優先播放自訂音檔（不再誤退回內建音效）
+            if (customDataUrl) {
+                const ctx = getAudioCtx();
+                if (ctx && customBuffer) {
+                    try {
+                        const src = ctx.createBufferSource();
+                        src.buffer = customBuffer;
+                        src.connect(ctx.destination);
+                        src.start(0);
+                        return;
+                    } catch (e) {}
+                }
+                if (customAudioEl) {
+                    try {
+                        customAudioEl.currentTime = 0;
+                        customAudioEl.play().catch(() => {});
+                        return;
+                    } catch (e) {}
+                }
+                return;
             }
             playDefaultChaChing();
         }
 
         async function reset() {
             await deleteSound();
-            bindCustomAudio(null);
+            await bindCustomAudio(null);
             playDefaultChaChing();
+        }
+
+        function readFileAsDataUrl(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = () => resolve(reader.result);
+                reader.onerror = () => reject(reader.error);
+                reader.readAsDataURL(file);
+            });
         }
 
         window.addEventListener('DOMContentLoaded', async () => {
@@ -4072,16 +4151,23 @@
                         alert(t('quick_sound_size_err'));
                         return;
                     }
-                    const record = { blob: file, name: file.name };
-                    await saveSound(record);
-                    bindCustomAudio(record);
-                    play();
+                    try {
+                        const dataUrl = await readFileAsDataUrl(file);
+                        const record = { dataUrl, name: file.name };
+                        // 先綁定再存檔，確保當下立即可播放
+                        await bindCustomAudio(record);
+                        await saveSound(record);
+                        play();
+                    } catch (err) {
+                        console.error('Sound upload failed:', err);
+                        alert(t('alert_read_err'));
+                    }
                 });
             }
 
             try {
                 const saved = await loadSound();
-                if (saved) bindCustomAudio(saved);
+                if (saved) await bindCustomAudio(saved);
                 else refreshStatus();
             } catch (e) {
                 refreshStatus();
