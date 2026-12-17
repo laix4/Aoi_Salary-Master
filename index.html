@@ -504,6 +504,55 @@
         .radio-group label { display: flex; align-items: center; gap: 8px; font-weight: bold; cursor: pointer; color: var(--dashboard-bg); font-size: 18px;}
         .radio-group input[type="radio"] { width: 22px; height: 22px; accent-color: var(--primary-color); }
 
+        /* 加班 / 請假 滑動式開關 */
+        .main-type-switch-bar {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 14px;
+            padding: 10px 14px;
+            background: #fff;
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+        }
+        .main-type-switch-bar .mt-side {
+            font-size: 16px;
+            font-weight: bold;
+            color: #94a3b8;
+            cursor: pointer;
+            user-select: none;
+            transition: color 0.2s ease;
+            white-space: nowrap;
+        }
+        .main-type-switch-bar .mt-ot.active {
+            color: #27ae60;
+        }
+        .main-type-switch-bar .mt-leave.active {
+            color: var(--danger-color);
+        }
+        .form-group .main-type-switch-bar .switch-control.switch-main-type {
+            display: inline-block;
+            margin-bottom: 0;
+            width: 50px;
+            height: 28px;
+            cursor: pointer;
+        }
+        .switch-control.switch-main-type .switch-slider {
+            background-color: #27ae60; /* 左邊：加班（綠） */
+        }
+        .switch-control.switch-main-type .switch-slider::before {
+            height: 22px;
+            width: 22px;
+            left: 3px;
+            bottom: 3px;
+        }
+        .switch-control.switch-main-type input:checked + .switch-slider {
+            background-color: var(--danger-color); /* 右邊：請假（珊瑚橘） */
+        }
+        .switch-control.switch-main-type input:checked + .switch-slider::before {
+            transform: translateX(22px);
+        }
+
         .toggle-switch-group { background: #fdfaf6; padding: 12px 15px; border-radius: 8px; border: 1px solid #fce4ec; margin-top: 5px; margin-bottom: 15px; }
         .toggle-switch-group label { display: flex; align-items: center; justify-content: space-between; gap: 12px; cursor: pointer; margin: 0; user-select: none; }
         
@@ -646,8 +695,8 @@
         .calendar-cell:not(.cal-out-of-range) { cursor: pointer; }
         .calendar-cell:not(.cal-out-of-range):not(.edit-mode-on):hover { background-color: var(--primary-light); }
         .calendar-cell.cal-selected {
-            box-shadow: inset 0 0 0 2px #7358a0;
-            background-color: rgba(115, 88, 160, 0.08);
+            box-shadow: inset 0 0 0 2px #B58AFC;
+            background-color: rgba(181, 138, 252, 0.12);
         }
         
         /* 非計算週期透明度 */
@@ -1342,9 +1391,28 @@
             .form-group label { font-size: 16px; }
             .rate-grid label { font-size: 14px; }
             
-            #dailyInputGrid { display: flex !important; flex-direction: column; gap: 12px; }
-            #dailyInputGrid .form-group { width: 100%; margin-bottom: 0; }
-            #dailyInputGrid .form-group input, #dailyInputGrid .form-group select { width: 100% !important; max-width: 100% !important; box-sizing: border-box; }
+            #dailyInputGrid {
+                display: grid !important;
+                grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+                gap: 12px;
+                align-items: end;
+            }
+            #dailyInputGrid .form-group {
+                width: 100%;
+                min-width: 0;
+                margin-bottom: 0;
+            }
+            #dailyInputGrid .form-group:first-child,
+            #dailyInputGrid.split-mode #splitHoursWrapper {
+                grid-column: 1 / -1;
+            }
+            #dailyInputGrid .form-group input,
+            #dailyInputGrid .form-group select {
+                width: 100% !important;
+                max-width: 100% !important;
+                box-sizing: border-box;
+                min-height: 50px;
+            }
 
             .filter-box { padding: 20px 15px; margin-bottom: 25px; }
             .filter-controls { flex-direction: column; align-items: stretch; gap: 15px; margin-top: 15px;}
@@ -1734,9 +1802,16 @@
                 <h3 data-i18n="sec4_title">4. 每日加班 / 請假申報</h3>
 
                 <div class="form-group">
-                    <div class="radio-group">
-                        <label><input type="radio" name="mainType" value="加班" checked onchange="toggleRecordType()"> <span data-i18n="type_ot">➕ 加班</span></label>
-                        <label><input type="radio" name="mainType" value="請假" onchange="toggleRecordType()"> <span data-i18n="type_leave">➖ 請假</span></label>
+                    <div class="main-type-switch-bar" id="mainTypeSwitchBar">
+                        <span class="mt-side mt-ot active" onclick="setMainType('加班')" data-i18n="type_ot">➕ 加班</span>
+                        <label class="switch-control switch-main-type">
+                            <input type="checkbox" id="mainTypeToggle" onchange="onMainTypeToggle()">
+                            <span class="switch-slider"></span>
+                        </label>
+                        <span class="mt-side mt-leave" onclick="setMainType('請假')" data-i18n="type_leave">➖ 請假</span>
+                        <!-- 隱藏單選欄位：相容所有既有 JS 判斷 -->
+                        <input type="radio" name="mainType" value="加班" checked hidden>
+                        <input type="radio" name="mainType" value="請假" hidden>
                     </div>
                 </div>
                 <div id="dailyInputGrid">
@@ -2810,6 +2885,33 @@
             hoursInput.value = 8; 
         }
         updateQuickAddPreview();
+    }
+
+    function syncMainTypeSwitchUI(mainType) {
+        const toggleEl = document.getElementById('mainTypeToggle');
+        const otLabel = document.querySelector('#mainTypeSwitchBar .mt-ot');
+        const leaveLabel = document.querySelector('#mainTypeSwitchBar .mt-leave');
+        const isLeave = mainType === '請假';
+
+        if (toggleEl) toggleEl.checked = isLeave;
+        if (otLabel) otLabel.classList.toggle('active', !isLeave);
+        if (leaveLabel) leaveLabel.classList.toggle('active', isLeave);
+
+        const targetRadio = document.querySelector(`input[name="mainType"][value="${mainType}"]`);
+        if (targetRadio) targetRadio.checked = true;
+    }
+
+    function setMainType(mainType) {
+        const current = document.querySelector('input[name="mainType"]:checked')?.value;
+        syncMainTypeSwitchUI(mainType);
+        if (current !== mainType) toggleRecordType();
+    }
+
+    function onMainTypeToggle() {
+        const isLeave = document.getElementById('mainTypeToggle').checked;
+        const mainType = isLeave ? '請假' : '加班';
+        syncMainTypeSwitchUI(mainType);
+        toggleRecordType();
     }
 
     function toggleRecordType() {
