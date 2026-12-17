@@ -695,8 +695,8 @@
         .calendar-cell:not(.cal-out-of-range) { cursor: pointer; }
         .calendar-cell:not(.cal-out-of-range):not(.edit-mode-on):hover { background-color: var(--primary-light); }
         .calendar-cell.cal-selected {
-            box-shadow: inset 0 0 0 2px #B58AFC;
-            background-color: rgba(181, 138, 252, 0.12);
+            box-shadow: inset 0 0 0 2px #ff7f50;
+            background-color: #FFF0EA;
         }
         
         /* 非計算週期透明度 */
@@ -1803,12 +1803,12 @@
 
                 <div class="form-group">
                     <div class="main-type-switch-bar" id="mainTypeSwitchBar">
-                        <span class="mt-side mt-ot active" onclick="setMainType('加班')" data-i18n="type_ot">➕ 加班</span>
+                        <span class="mt-side mt-ot active" onclick="setMainType('加班')" data-i18n="type_ot">加班</span>
                         <label class="switch-control switch-main-type">
                             <input type="checkbox" id="mainTypeToggle" onchange="onMainTypeToggle()">
                             <span class="switch-slider"></span>
                         </label>
-                        <span class="mt-side mt-leave" onclick="setMainType('請假')" data-i18n="type_leave">➖ 請假</span>
+                        <span class="mt-side mt-leave" onclick="setMainType('請假')" data-i18n="type_leave">請假</span>
                         <!-- 隱藏單選欄位：相容所有既有 JS 判斷 -->
                         <input type="radio" name="mainType" value="加班" checked hidden>
                         <input type="radio" name="mainType" value="請假" hidden>
@@ -2002,7 +2002,7 @@
             'total_base': '核定總底薪 (本薪+津貼)：', 'hourly_rate_day': '時薪 (總底薪/240)：', 'hourly_rate_night': '夜班時薪 (+夜班津貼/8)：',
             'sec2_title': '2. 該月固定扣除項目', 'add_deduction': '➕ 新增其他扣除項目', 'deduction_ph': '扣款名稱',
             'sec3_title': '3. 系統加班費倍率設定', 'wd1': '工作日(前2hr)', 'wd2': '工作日(後2hr)', 'rst1': '休假日(前2hr)', 'rst2': '休假日(3-8hr)', 'rst3': '休假日(9-12hr)', 'hol': '例/國/颱假日倍率',
-            'sec4_title': '4. 每日加班 / 請假申報', 'type_ot': '➕ 加班', 'type_leave': '➖ 請假', 'date': '日期 (出勤日)', 'type': '類型', 'hours': '時數', 'ext_ot_hours': '加班時數', 'leave_hours': '請假時數', 'typhoon_ot_hours': '颱風加班時數', 'normal_ot_hours': '平日加班時數', 'is_night_shift': '🌙 夜班', 'btn_add_record': '⬇️ 新增 / 更新此筆紀錄',
+            'sec4_title': '4. 每日加班 / 請假申報', 'type_ot': '加班', 'type_leave': '請假', 'date': '日期 (出勤日)', 'type': '類型', 'hours': '時數', 'ext_ot_hours': '加班時數', 'leave_hours': '請假時數', 'typhoon_ot_hours': '颱風加班時數', 'normal_ot_hours': '平日加班時數', 'is_night_shift': '🌙 夜班', 'btn_add_record': '⬇️ 新增 / 更新此筆紀錄',
             'dash_base': '當月核定總底薪 (A)', 'dash_ot': '應發加班費 (B)', 'dash_leave': '請假扣薪 (C)', 'dash_deduct': '固定扣款 (D)', 'dash_final_off': '本月實領預估 (A+B-C-D)', 'dash_final_on': '本月實領預估 (A+B-C-D+E)', 'dash_night_allow_prefix': '夜班出勤津貼 (E) - 出勤', 'dash_night_allow_suffix': '天',
             'table_title': '當月出勤異動明細', 'cal_title': '📅 當月出勤月曆', 'cal_edit_mode': '✏️ 開啟調休編輯模式', 'shift_label': '輪班班別設定',
             'th_date': '出勤日期', 'th_month': '歸屬發薪月', 'th_category': '類別', 'th_subtype': '細項類型', 'th_hours': '時數', 'th_mobile_date': '日期', 'th_mobile_detail': '明細', 'th_amount': '影響金額', 'th_action': '操作',
@@ -2074,7 +2074,7 @@
             'total_base': 'Tổng lương duyệt (Lương + Phụ cấp):', 'hourly_rate_day': 'Lương giờ (Tổng/240):', 'hourly_rate_night': 'Lương giờ ca đêm (+PC/8):',
             'sec2_title': '2. Các khoản khấu trừ cố định', 'add_deduction': '➕ Thêm khoản khấu trừ khác', 'deduction_ph': 'Tên khoản trừ',
             'sec3_title': '3. Cài đặt hệ số làm thêm', 'wd1': 'Ngày thường (2 giờ đầu)', 'wd2': 'Ngày thường (Sau 2 giờ)', 'rst1': 'Ngày nghỉ (2 giờ đầu)', 'rst2': 'Ngày nghỉ (3-8 giờ)', 'rst3': 'Ngày nghỉ (9-12 giờ)', 'hol': 'Hệ số Lễ/Quốc khánh/Bão',
-            'sec4_title': '4. Báo cáo Tăng ca / Nghỉ phép', 'type_ot': '➕ Tăng ca', 'type_leave': '➖ Nghỉ phép', 'date': 'Ngày', 'type': 'Loại', 'hours': 'Số giờ', 'ext_ot_hours': 'Số giờ tăng ca', 'leave_hours': 'Giờ nghỉ phép', 'typhoon_ot_hours': 'Giờ TC bão', 'normal_ot_hours': 'Giờ TC thường', 'is_night_shift': '🌙 Ca đêm', 'btn_add_record': '⬇️ Thêm / Cập nhật bản ghi',
+            'sec4_title': '4. Báo cáo Tăng ca / Nghỉ phép', 'type_ot': 'Tăng ca', 'type_leave': 'Nghỉ phép', 'date': 'Ngày', 'type': 'Loại', 'hours': 'Số giờ', 'ext_ot_hours': 'Số giờ tăng ca', 'leave_hours': 'Giờ nghỉ phép', 'typhoon_ot_hours': 'Giờ TC bão', 'normal_ot_hours': 'Giờ TC thường', 'is_night_shift': '🌙 Ca đêm', 'btn_add_record': '⬇️ Thêm / Cập nhật bản ghi',
             'dash_base': 'Tổng lương cơ bản (A)', 'dash_ot': 'Tiền tăng ca (B)', 'dash_leave': 'Khấu trừ nghỉ phép (C)', 'dash_deduct': 'Khấu trừ cố định (D)', 'dash_final_off': 'Thực lãnh dự kiến (A+B-C-D)', 'dash_final_on': 'Thực lãnh dự kiến (A+B+E-C-D)', 'dash_night_allow_prefix': 'PC ca đêm (E) -', 'dash_night_allow_suffix': 'ngày',
             'table_title': 'Chi tiết chuyên cần tháng này', 'cal_title': '📅 Lịch chuyên cần tháng này', 'cal_edit_mode': '✏️ Chế độ chỉnh sửa lịch', 'shift_label': 'Cài đặt ca làm việc',
             'th_date': 'Ngày', 'th_month': 'Tháng nhận lương', 'th_category': 'Hạng mục', 'th_subtype': 'Loại chi tiết', 'th_hours': 'Số giờ', 'th_mobile_date': 'Ngày', 'th_mobile_detail': 'Chi tiết', 'th_amount': 'Số tiền ảnh hưởng', 'th_action': 'Thao tác',
