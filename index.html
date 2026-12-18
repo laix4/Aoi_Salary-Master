@@ -467,6 +467,8 @@
         input[type="date"] {
             -webkit-appearance: none; 
             appearance: none;
+            color: #000000;
+            -webkit-text-fill-color: #000000;
         }
         .form-group input:focus, .form-group select:focus { outline: none; border-color: var(--primary-color); box-shadow: 0 0 0 3px var(--primary-light); }
         
@@ -525,7 +527,7 @@
             white-space: nowrap;
         }
         .main-type-switch-bar .mt-ot.active {
-            color: #27ae60;
+            color: var(--primary-color);
         }
         .main-type-switch-bar .mt-leave.active {
             color: var(--danger-color);
@@ -538,7 +540,7 @@
             cursor: pointer;
         }
         .switch-control.switch-main-type .switch-slider {
-            background-color: #27ae60; /* 左邊：加班（綠） */
+            background-color: var(--primary-color); /* 左邊：加班（紫） */
         }
         .switch-control.switch-main-type .switch-slider::before {
             height: 22px;
