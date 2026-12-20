@@ -1700,6 +1700,64 @@
                 display: none;
             }
         }
+
+
+        /* ================= Designed by laix4 長按 1 秒進度填充動畫 ================= */
+        @keyframes proPressFill {
+            from { transform: scaleX(0); }
+            to   { transform: scaleX(1); }
+        }
+
+        .designer-tag {
+            position: relative;
+            overflow: hidden;
+            isolation: isolate;
+        }
+
+        .designer-tag.is-pressing {
+            transform: scale(0.96);
+            opacity: 0.95;
+        }
+
+        /* 精簡版：淺紫色進度由左至右填滿 */
+        .designer-tag.is-pressing::before {
+            content: "";
+            display: block;
+            position: absolute;
+            inset: 0;
+            z-index: -1;
+            width: 100%;
+            transform: scaleX(0);
+            transform-origin: left center;
+            background: linear-gradient(
+                90deg,
+                rgba(94, 72, 132, 0.20) 0%,
+                rgba(94, 72, 132, 0.42) 100%
+            );
+            animation: proPressFill 1s linear forwards;
+            pointer-events: none;
+        }
+
+        /* PRO 模式：以暖珊瑚橘進度填充取代原本流光 */
+        body.pro-mode .designer-tag.is-pressing::before {
+            display: block;
+            width: 100%;
+            z-index: -1;
+            transform-origin: left center;
+            background: linear-gradient(
+                90deg,
+                rgba(255, 255, 255, 0.18) 0%,
+                rgba(255, 127, 80, 0.62) 100%
+            );
+            animation: proPressFill 1s linear forwards;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .designer-tag.is-pressing::before {
+                animation-duration: 0.01ms;
+            }
+        }
+
     </style>
 </head>
 <body>
@@ -2583,7 +2641,48 @@
         let tapCount = 0;
         let tapTimer = null;
 
-        triggerEl.addEventListener('click', () => {
+        // 長按 1 秒解鎖；按住期間由 .is-pressing 顯示 CSS 進度填充。
+        let pressTimer = null;
+        let longPressTriggered = false;
+        const pressDuration = 1000;
+
+        function clearPressState() {
+            clearTimeout(pressTimer);
+            triggerEl.classList.remove('is-pressing');
+        }
+
+        triggerEl.addEventListener('pointerdown', (event) => {
+            if (event.pointerType === 'mouse' && event.button !== 0) return;
+            longPressTriggered = false;
+            clearPressState();
+            triggerEl.classList.add('is-pressing');
+            pressTimer = setTimeout(() => {
+                longPressTriggered = true;
+                triggerEl.classList.remove('is-pressing');
+                tapCount = 0;
+                clearTimeout(tapTimer);
+                const isRevealed = switchBox.classList.toggle('revealed');
+                if (navigator.vibrate) navigator.vibrate(35);
+                playProSound(isRevealed ? 'unlock' : 'hide');
+                showProToast(
+                    isRevealed ? t('pro_toast_unlocked') : t('pro_toast_hidden'),
+                    isRevealed
+                );
+            }, pressDuration);
+        });
+
+        ['pointerup', 'pointerleave', 'pointercancel'].forEach((eventName) => {
+            triggerEl.addEventListener(eventName, clearPressState);
+        });
+
+        triggerEl.addEventListener('click', (event) => {
+            // 長按完成後瀏覽器可能補送 click，避免重複切換或計入連點。
+            if (longPressTriggered) {
+                longPressTriggered = false;
+                event.preventDefault();
+                return;
+            }
+
             tapCount += 1;
             clearTimeout(tapTimer);
 
