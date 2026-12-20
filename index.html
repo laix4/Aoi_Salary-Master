@@ -2529,6 +2529,8 @@
     let incentiveConfig = JSON.parse(JSON.stringify(DEFAULT_INCENTIVE_CONFIG));
     const STORAGE_KEY = 'salaryApp_DynamicMonth_Data';
     const PRO_STORAGE_KEY = 'laix4_overtime_pro_mode';
+    // 獨立記錄 PRO 開關是否顯示，與 PRO 模式啟用狀態分開保存。
+    const PRO_REVEALED_KEY = 'laix4_overtime_pro_revealed';
 
     /* ================= PRO 模式狀態、Toast、音效與彩蛋初始化 ================= */
     function isProMode() {
@@ -2630,11 +2632,17 @@
             }
         }
 
-        // 預設關閉（精簡版），若使用者之前手動開啟過則沿用
+        // 還原 PRO 模式啟用狀態；此狀態不再影響開關本身的顯示／隱藏。
         const savedPro = localStorage.getItem(PRO_STORAGE_KEY) === '1';
         applyProMode(savedPro, false);
-        if (savedPro) {
-            switchBox.classList.add('revealed');
+
+        // 獨立還原 PRO 開關顯示狀態；預設隱藏，重整後維持上次設定。
+        const savedRevealed = localStorage.getItem(PRO_REVEALED_KEY) === '1';
+        switchBox.classList.toggle('revealed', savedRevealed);
+
+        function setSwitchRevealed(isRevealed) {
+            switchBox.classList.toggle('revealed', isRevealed);
+            localStorage.setItem(PRO_REVEALED_KEY, isRevealed ? '1' : '0');
         }
 
         // 彩蛋：0.8 秒內連點 3 下 Designed by laix4 顯示／收合 PRO 開關
@@ -2661,7 +2669,8 @@
                 triggerEl.classList.remove('is-pressing');
                 tapCount = 0;
                 clearTimeout(tapTimer);
-                const isRevealed = switchBox.classList.toggle('revealed');
+                const isRevealed = !switchBox.classList.contains('revealed');
+                setSwitchRevealed(isRevealed);
                 if (navigator.vibrate) navigator.vibrate(35);
                 playProSound(isRevealed ? 'unlock' : 'hide');
                 showProToast(
@@ -2688,7 +2697,8 @@
 
             if (tapCount >= 3) {
                 tapCount = 0;
-                const isRevealed = switchBox.classList.toggle('revealed');
+                const isRevealed = !switchBox.classList.contains('revealed');
+                setSwitchRevealed(isRevealed);
                 if (navigator.vibrate) navigator.vibrate(25);
                 playProSound(isRevealed ? 'unlock' : 'hide');
                 showProToast(
@@ -2916,6 +2926,7 @@
         if(confirm(t('alert_clear'))) {
             localStorage.removeItem(STORAGE_KEY);
             localStorage.removeItem(PRO_STORAGE_KEY);
+            localStorage.removeItem(PRO_REVEALED_KEY);
             localStorage.removeItem('profile_user_name');
             try { await ProfileAvatarModule.clearAll(); } catch (e) {}
             try { await QuickSoundModule.clearAll(); } catch (e) {}
